@@ -1,0 +1,3 @@
+EXPORTS
+    sqmodule_load
+    sqmodule_unload

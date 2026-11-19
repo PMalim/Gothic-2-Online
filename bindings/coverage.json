@@ -1,0 +1,3751 @@
+{
+  "version": "0.3.9",
+  "commit": "6b318f3b4a2079e292ba77687698c7561735127a",
+  "counts": {
+    "functions": 183,
+    "classes": 18,
+    "events": 50,
+    "constants": 125,
+    "bindings": 609
+  },
+  "errata": [
+    [
+      "DamageDescription.vfx_hit",
+      "Excluded: explicitly client-only in the source documentation."
+    ],
+    [
+      "ItemGround",
+      "Instance wrapper, despite static=true in documentation."
+    ],
+    [
+      "Packet.bitsUsed/bytesUsed",
+      "Read-only; assigning throws on server 0.3.9.3."
+    ],
+    [
+      "Vec2i.width/height",
+      "int aliases, verified integer on server 0.3.9.3."
+    ],
+    [
+      "Mat4.setScaling",
+      "void SetScaling(Vec3 scale); verified on server 0.3.9.3."
+    ],
+    [
+      "queue.push",
+      "Push(ScriptValue value); verified on server 0.3.9.3."
+    ],
+    [
+      "Packet/queue",
+      "Added default constructors; verified on server 0.3.9.3."
+    ],
+    [
+      "ItemsGround.getById",
+      "Nullable as described in the documentation."
+    ],
+    [
+      "ban",
+      "Optional middle parameter represented by a separate overload."
+    ],
+    [
+      "setPlayerWorld",
+      "Original three arguments retained; nullable startPointName overload permits the native default."
+    ]
+  ],
+  "symbols": [
+    {
+      "symbol": "Daedalus.index",
+      "target": "Daedalus.Index",
+      "signature": "int Index(string name)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Daedalus.symbol",
+      "target": "Daedalus.Symbol",
+      "signature": "DaedalusSymbol? Symbol(string name)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Daedalus.instance",
+      "target": "Daedalus.Instance",
+      "signature": "ScriptTable Instance(string instanceName)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "ItemGround.id",
+      "target": "ItemGround.Id",
+      "signature": "GroundItemId { get; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "ItemGround.instance",
+      "target": "ItemGround.Instance",
+      "signature": "ItemInstance { get; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "ItemGround.amount",
+      "target": "ItemGround.Amount",
+      "signature": "int { get; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "ItemGround.physicsEnabled",
+      "target": "ItemGround.PhysicsEnabled",
+      "signature": "bool { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "ItemGround.world",
+      "target": "ItemGround.World",
+      "signature": "WorldName { get; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "ItemGround.virtualWorld",
+      "target": "ItemGround.VirtualWorld",
+      "signature": "VirtualWorldId { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "ItemGround.getPosition",
+      "target": "ItemGround.GetPosition",
+      "signature": "Vec3 GetPosition()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "ItemGround.setPosition",
+      "target": "ItemGround.SetPosition",
+      "signature": "void SetPosition(float x, float y, float z)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "ItemGround.getRotation",
+      "target": "ItemGround.GetRotation",
+      "signature": "Vec3 GetRotation()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "ItemGround.setRotation",
+      "target": "ItemGround.SetRotation",
+      "signature": "void SetRotation(float x, float y, float z)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "ItemsGround.getById",
+      "target": "ItemsGround.GetById",
+      "signature": "ItemGround? GetById(GroundItemId itemGroundId)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "ItemsGround.create",
+      "target": "ItemsGround.Create",
+      "signature": "GroundItemId Create(GroundItemOptions arg)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "ItemsGround.destroy",
+      "target": "ItemsGround.Destroy",
+      "signature": "void Destroy(GroundItemId itemGroundId)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "NpcAction.onFinished",
+      "target": "NpcAction.OnFinished",
+      "signature": "void onFinished(int npc_id, bool result)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "NpcAction.onSerialize",
+      "target": "NpcAction.OnSerialize",
+      "signature": "void onSerialize(instance packet)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Sky.weather",
+      "target": "Sky.Weather",
+      "signature": "Weather { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Sky.raining",
+      "target": "Sky.Raining",
+      "signature": "bool { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Sky.renderLightning",
+      "target": "Sky.RenderLightning",
+      "signature": "bool { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Sky.windScale",
+      "target": "Sky.WindScale",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Sky.dontRain",
+      "target": "Sky.DontRain",
+      "signature": "bool { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Sky.setRainStartTime",
+      "target": "Sky.SetRainStartTime",
+      "signature": "void SetRainStartTime(int hour, int min)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Sky.getRainStartTime",
+      "target": "Sky.GetRainStartTime",
+      "signature": "ClockTime GetRainStartTime()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Sky.setRainStopTime",
+      "target": "Sky.SetRainStopTime",
+      "signature": "void SetRainStopTime(int hour, int min)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Sky.getRainStopTime",
+      "target": "Sky.GetRainStopTime",
+      "signature": "ClockTime GetRainStopTime()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Way.constructor[0]",
+      "target": "Way.ctor",
+      "signature": "string world, string startWp, string endWp",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Way.start",
+      "target": "Way.Start",
+      "signature": "WaypointName { get; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Way.end",
+      "target": "Way.End",
+      "signature": "WaypointName { get; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Way.getWaypoints",
+      "target": "Way.GetWaypoints",
+      "signature": "WaypointName[] GetWaypoints()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Way.getCountWaypoints",
+      "target": "Way.GetCountWaypoints",
+      "signature": "int GetCountWaypoints()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Color.constructor[0]",
+      "target": "Color.ctor",
+      "signature": "",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Color.constructor[1]",
+      "target": "Color.ctor",
+      "signature": "int r, int g, int b",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Color.constructor[2]",
+      "target": "Color.ctor",
+      "signature": "int r, int g, int b, int a",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Color.constructor[3]",
+      "target": "Color.ctor",
+      "signature": "int dword",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Color.r",
+      "target": "Color.R",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Color.g",
+      "target": "Color.G",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Color.b",
+      "target": "Color.B",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Color.a",
+      "target": "Color.A",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Color.dword",
+      "target": "Color.Dword",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Color.intensity",
+      "target": "Color.Intensity",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Color.set",
+      "target": "Color.Set",
+      "signature": "void Set(int r, int g, int b, int a = 255)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "DamageDescription.flags",
+      "target": "DamageDescription.Flags",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "DamageDescription.damage",
+      "target": "DamageDescription.Damage",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "DamageDescription.item_instance",
+      "target": "DamageDescription.ItemInstance",
+      "signature": "ItemInstance { get; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "DamageDescription.distance",
+      "target": "DamageDescription.Distance",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "DamageDescription.spell_id",
+      "target": "DamageDescription.SpellId",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "DamageDescription.spell_level",
+      "target": "DamageDescription.SpellLevel",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "DamageDescription.node",
+      "target": "DamageDescription.Node",
+      "signature": "string { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "DamageDescription.vfx_hit",
+      "target": null,
+      "signature": "VisualFX&",
+      "status": "client-only"
+    },
+    {
+      "symbol": "Mat3.constructor[0]",
+      "target": "Mat3.ctor",
+      "signature": "",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.constructor[1]",
+      "target": "Mat3.ctor",
+      "signature": "float value",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.constructor[2]",
+      "target": "Mat3.ctor",
+      "signature": "Vec3 v0, Vec3 v1, Vec3 v2",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.makeIdentity",
+      "target": "Mat3.MakeIdentity",
+      "signature": "void MakeIdentity()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.makeZero",
+      "target": "Mat3.MakeZero",
+      "signature": "void MakeZero()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.makeOrthonormal",
+      "target": "Mat3.MakeOrthonormal",
+      "signature": "void MakeOrthonormal()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.isUpper3x3Orthonormal",
+      "target": "Mat3.IsUpper3x3Orthonormal",
+      "signature": "bool IsUpper3x3Orthonormal()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.transpose",
+      "target": "Mat3.Transpose",
+      "signature": "Mat3 Transpose()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.inverse",
+      "target": "Mat3.Inverse",
+      "signature": "Mat3 Inverse()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.rotate",
+      "target": "Mat3.Rotate",
+      "signature": "Vec3 Rotate(Vec3 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.getRightVector",
+      "target": "Mat3.GetRightVector",
+      "signature": "Vec3 GetRightVector()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.setRightVector",
+      "target": "Mat3.SetRightVector",
+      "signature": "void SetRightVector(Vec3 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.getUpVector",
+      "target": "Mat3.GetUpVector",
+      "signature": "Vec3 GetUpVector()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.setUpVector",
+      "target": "Mat3.SetUpVector",
+      "signature": "void SetUpVector(Vec3 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.getAtVector",
+      "target": "Mat3.GetAtVector",
+      "signature": "Vec3 GetAtVector()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.setAtVector",
+      "target": "Mat3.SetAtVector",
+      "signature": "void SetAtVector(Vec3 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.resetRotation",
+      "target": "Mat3.ResetRotation",
+      "signature": "void ResetRotation()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.extractRotation",
+      "target": "Mat3.ExtractRotation",
+      "signature": "Mat3 ExtractRotation()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.extractScaling",
+      "target": "Mat3.ExtractScaling",
+      "signature": "Vec3 ExtractScaling()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.postRotateX",
+      "target": "Mat3.PostRotateX",
+      "signature": "void PostRotateX(float angle)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.postRotateY",
+      "target": "Mat3.PostRotateY",
+      "signature": "void PostRotateY(float angle)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.postRotateZ",
+      "target": "Mat3.PostRotateZ",
+      "signature": "void PostRotateZ(float angle)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.preScale",
+      "target": "Mat3.PreScale",
+      "signature": "void PreScale(Vec3 scale)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.postScale",
+      "target": "Mat3.PostScale",
+      "signature": "void PostScale(Vec3 scale)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat3.swap",
+      "target": "Mat3.Swap",
+      "signature": "void Swap(Mat3 mat1, Mat3 mat2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.constructor[0]",
+      "target": "Mat4.ctor",
+      "signature": "",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.constructor[1]",
+      "target": "Mat4.ctor",
+      "signature": "float value",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.constructor[2]",
+      "target": "Mat4.ctor",
+      "signature": "Vec4 v0, Vec4 v1, Vec4 v2, Vec4 v3",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.makeIdentity",
+      "target": "Mat4.MakeIdentity",
+      "signature": "void MakeIdentity()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.makeZero",
+      "target": "Mat4.MakeZero",
+      "signature": "void MakeZero()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.makeOrthonormal",
+      "target": "Mat4.MakeOrthonormal",
+      "signature": "void MakeOrthonormal()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.isUpper3x3Orthonormal",
+      "target": "Mat4.IsUpper3x3Orthonormal",
+      "signature": "bool IsUpper3x3Orthonormal()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.transpose",
+      "target": "Mat4.Transpose",
+      "signature": "Mat4 Transpose()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.inverse",
+      "target": "Mat4.Inverse",
+      "signature": "Mat4 Inverse()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.inverseLinTrafo",
+      "target": "Mat4.InverseLinTrafo",
+      "signature": "Mat4 InverseLinTrafo()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.rotate",
+      "target": "Mat4.Rotate",
+      "signature": "Vec3 Rotate(Vec3 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.getRightVector",
+      "target": "Mat4.GetRightVector",
+      "signature": "Vec3 GetRightVector()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.setRightVector",
+      "target": "Mat4.SetRightVector",
+      "signature": "void SetRightVector(Vec3 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.getAtVector",
+      "target": "Mat4.GetAtVector",
+      "signature": "Vec3 GetAtVector()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.setAtVector",
+      "target": "Mat4.SetAtVector",
+      "signature": "void SetAtVector(Vec3 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.getUpVector",
+      "target": "Mat4.GetUpVector",
+      "signature": "Vec3 GetUpVector()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.setUpVector",
+      "target": "Mat4.SetUpVector",
+      "signature": "void SetUpVector(Vec3 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.getTranslation",
+      "target": "Mat4.GetTranslation",
+      "signature": "Vec3 GetTranslation()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.setTranslation",
+      "target": "Mat4.SetTranslation",
+      "signature": "void SetTranslation(Vec3 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.setScaling",
+      "target": "Mat4.SetScaling",
+      "signature": "void SetScaling(Vec3 scale)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.resetRotation",
+      "target": "Mat4.ResetRotation",
+      "signature": "void ResetRotation()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.extractRotation",
+      "target": "Mat4.ExtractRotation",
+      "signature": "Mat3 ExtractRotation()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.extractScaling",
+      "target": "Mat4.ExtractScaling",
+      "signature": "Vec3 ExtractScaling()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.postRotateX",
+      "target": "Mat4.PostRotateX",
+      "signature": "void PostRotateX(float angle)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.postRotateY",
+      "target": "Mat4.PostRotateY",
+      "signature": "void PostRotateY(float angle)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.postRotateZ",
+      "target": "Mat4.PostRotateZ",
+      "signature": "void PostRotateZ(float angle)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.preScale",
+      "target": "Mat4.PreScale",
+      "signature": "void PreScale(Vec3 scale)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.postScale",
+      "target": "Mat4.PostScale",
+      "signature": "void PostScale(Vec3 scale)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.swap",
+      "target": "Mat4.Swap",
+      "signature": "void Swap(Mat4 mat1, Mat4 mat2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mat4.lookAt",
+      "target": "Mat4.LookAt",
+      "signature": "Mat4 LookAt(Vec3 @from, Vec3 to, Vec3 up)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mds.id",
+      "target": "Mds.Id",
+      "signature": "int Id(MdsName mdsName)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Mds.name",
+      "target": "Mds.Name",
+      "signature": "string Name(int mdsId)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.constructor[0]",
+      "target": "Packet.ctor",
+      "signature": "",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.bitsUsed",
+      "target": "Packet.BitsUsed",
+      "signature": "int { get; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.bytesUsed",
+      "target": "Packet.BytesUsed",
+      "signature": "int { get; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.reset",
+      "target": "Packet.Reset",
+      "signature": "void Reset()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.writeBool",
+      "target": "Packet.WriteBool",
+      "signature": "void WriteBool(bool value)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.writeInt8",
+      "target": "Packet.WriteInt8",
+      "signature": "void WriteInt8(sbyte value)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.writeUInt8",
+      "target": "Packet.WriteUInt8",
+      "signature": "void WriteUInt8(byte value)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.writeInt16",
+      "target": "Packet.WriteInt16",
+      "signature": "void WriteInt16(short value)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.writeUInt16",
+      "target": "Packet.WriteUInt16",
+      "signature": "void WriteUInt16(ushort value)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.writeInt32",
+      "target": "Packet.WriteInt32",
+      "signature": "void WriteInt32(int value)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.writeUInt32",
+      "target": "Packet.WriteUInt32",
+      "signature": "void WriteUInt32(uint value)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.writeFloat",
+      "target": "Packet.WriteFloat",
+      "signature": "void WriteFloat(float value)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.writeString",
+      "target": "Packet.WriteString",
+      "signature": "void WriteString(string value)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.writeBlob",
+      "target": "Packet.WriteBlob",
+      "signature": "void WriteBlob(Blob value)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.readBool",
+      "target": "Packet.ReadBool",
+      "signature": "bool ReadBool()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.readInt8",
+      "target": "Packet.ReadInt8",
+      "signature": "sbyte ReadInt8()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.readUInt8",
+      "target": "Packet.ReadUInt8",
+      "signature": "byte ReadUInt8()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.readInt16",
+      "target": "Packet.ReadInt16",
+      "signature": "short ReadInt16()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.readUInt16",
+      "target": "Packet.ReadUInt16",
+      "signature": "ushort ReadUInt16()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.readInt32",
+      "target": "Packet.ReadInt32",
+      "signature": "int ReadInt32()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.readUInt32",
+      "target": "Packet.ReadUInt32",
+      "signature": "uint ReadUInt32()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.readFloat",
+      "target": "Packet.ReadFloat",
+      "signature": "float ReadFloat()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.readString",
+      "target": "Packet.ReadString",
+      "signature": "string ReadString()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.readBlob",
+      "target": "Packet.ReadBlob",
+      "signature": "Blob ReadBlob()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.send",
+      "target": "Packet.Send",
+      "signature": "void Send(PlayerId playerid, PacketReliability Reliability)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.sendStreamed",
+      "target": "Packet.SendStreamed",
+      "signature": "void SendStreamed(EntityId playerid, PacketReliability Reliability)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Packet.sendToAll",
+      "target": "Packet.SendToAll",
+      "signature": "void SendToAll(PacketReliability Reliability)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.constructor[0]",
+      "target": "Quat.ctor",
+      "signature": "",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.constructor[1]",
+      "target": "Quat.ctor",
+      "signature": "float w",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.constructor[2]",
+      "target": "Quat.ctor",
+      "signature": "float x, float y, float z, float w",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.x",
+      "target": "Quat.X",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.y",
+      "target": "Quat.Y",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.z",
+      "target": "Quat.Z",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.w",
+      "target": "Quat.W",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.toMat3",
+      "target": "Quat.ToMat3",
+      "signature": "Mat3 ToMat3()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.fromMat3",
+      "target": "Quat.FromMat3",
+      "signature": "void FromMat3(Mat3 mat)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.toMat4",
+      "target": "Quat.ToMat4",
+      "signature": "Mat4 ToMat4()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.fromMat4",
+      "target": "Quat.FromMat4",
+      "signature": "void FromMat4(Mat4 mat)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.toEuler",
+      "target": "Quat.ToEuler",
+      "signature": "Vec3 ToEuler()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.fromEuler",
+      "target": "Quat.FromEuler",
+      "signature": "void FromEuler(Vec3 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.toAxisAngle",
+      "target": "Quat.ToAxisAngle",
+      "signature": "Vec4 ToAxisAngle()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.fromAxisAngle",
+      "target": "Quat.FromAxisAngle",
+      "signature": "void FromAxisAngle(Vec3 axis, float angle)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.makeIdentity",
+      "target": "Quat.MakeIdentity",
+      "signature": "void MakeIdentity()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.isIdentity",
+      "target": "Quat.IsIdentity",
+      "signature": "bool IsIdentity()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.len",
+      "target": "Quat.Len",
+      "signature": "float Len()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.len2",
+      "target": "Quat.Len2",
+      "signature": "float Len2()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.lenApprox",
+      "target": "Quat.LenApprox",
+      "signature": "float LenApprox()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.normalize",
+      "target": "Quat.Normalize",
+      "signature": "Quat Normalize()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.normalizeSafe",
+      "target": "Quat.NormalizeSafe",
+      "signature": "Quat NormalizeSafe()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.normalizeApprox",
+      "target": "Quat.NormalizeApprox",
+      "signature": "Quat NormalizeApprox()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.set",
+      "target": "Quat.Set",
+      "signature": "void Set(float x, float y, float z, float w)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.inverse",
+      "target": "Quat.Inverse",
+      "signature": "Quat Inverse()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.conjugate",
+      "target": "Quat.Conjugate",
+      "signature": "Quat Conjugate()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.dot",
+      "target": "Quat.Dot",
+      "signature": "float Dot(Quat quat1, Quat quat2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.lerp",
+      "target": "Quat.Lerp",
+      "signature": "Quat Lerp(float t, Quat q1, Quat q2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.slerp",
+      "target": "Quat.Slerp",
+      "signature": "Quat Slerp(float t, Quat q1, Quat q2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.squad",
+      "target": "Quat.Squad",
+      "signature": "Quat Squad(float t, Quat q1, Quat q2, Quat q3)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Quat.lookRotation",
+      "target": "Quat.LookRotation",
+      "signature": "Quat LookRotation(Vec3 forward, Vec3 up)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.constructor[0]",
+      "target": "Vec2.ctor",
+      "signature": "",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.constructor[1]",
+      "target": "Vec2.ctor",
+      "signature": "float value",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.constructor[2]",
+      "target": "Vec2.ctor",
+      "signature": "float x, float y",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.x",
+      "target": "Vec2.X",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.y",
+      "target": "Vec2.Y",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.len",
+      "target": "Vec2.Len",
+      "signature": "float Len()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.len2",
+      "target": "Vec2.Len2",
+      "signature": "float Len2()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.lenApprox",
+      "target": "Vec2.LenApprox",
+      "signature": "float LenApprox()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.distance",
+      "target": "Vec2.Distance",
+      "signature": "float Distance(Vec2 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.normalize",
+      "target": "Vec2.Normalize",
+      "signature": "Vec2 Normalize()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.normalizeSafe",
+      "target": "Vec2.NormalizeSafe",
+      "signature": "Vec2 NormalizeSafe()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.normalizeApprox",
+      "target": "Vec2.NormalizeApprox",
+      "signature": "Vec2 NormalizeApprox()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.set",
+      "target": "Vec2.Set",
+      "signature": "void Set(float x, float y)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.isEqualEps",
+      "target": "Vec2.IsEqualEps",
+      "signature": "bool IsEqualEps(Vec2 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.abs",
+      "target": "Vec2.Abs",
+      "signature": "Vec2 Abs()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.swap",
+      "target": "Vec2.Swap",
+      "signature": "void Swap(Vec2 vec1, Vec2 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.min",
+      "target": "Vec2.Min",
+      "signature": "Vec2 Min(Vec2 vec1, Vec2 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.max",
+      "target": "Vec2.Max",
+      "signature": "Vec2 Max(Vec2 vec1, Vec2 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.prod",
+      "target": "Vec2.Prod",
+      "signature": "Vec2 Prod(Vec2 vec1, Vec2 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.dot",
+      "target": "Vec2.Dot",
+      "signature": "float Dot(Vec2 vec1, Vec2 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2.lerp",
+      "target": "Vec2.Lerp",
+      "signature": "Vec2 Lerp(float t, Vec2 v1, Vec2 v2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.constructor[0]",
+      "target": "Vec2i.ctor",
+      "signature": "",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.constructor[1]",
+      "target": "Vec2i.ctor",
+      "signature": "int value",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.constructor[2]",
+      "target": "Vec2i.ctor",
+      "signature": "int x, int y",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.x",
+      "target": "Vec2i.X",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.y",
+      "target": "Vec2i.Y",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.width",
+      "target": "Vec2i.Width",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.height",
+      "target": "Vec2i.Height",
+      "signature": "int { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.len",
+      "target": "Vec2i.Len",
+      "signature": "float Len()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.len2",
+      "target": "Vec2i.Len2",
+      "signature": "int Len2()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.lenApprox",
+      "target": "Vec2i.LenApprox",
+      "signature": "int LenApprox()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.distance",
+      "target": "Vec2i.Distance",
+      "signature": "float Distance(Vec2i vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.set",
+      "target": "Vec2i.Set",
+      "signature": "void Set(int x, int y)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.abs",
+      "target": "Vec2i.Abs",
+      "signature": "Vec2i Abs()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.swap",
+      "target": "Vec2i.Swap",
+      "signature": "void Swap(Vec2i vec1, Vec2i vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.min",
+      "target": "Vec2i.Min",
+      "signature": "Vec2i Min(Vec2i vec1, Vec2i vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.max",
+      "target": "Vec2i.Max",
+      "signature": "Vec2i Max(Vec2i vec1, Vec2i vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec2i.prod",
+      "target": "Vec2i.Prod",
+      "signature": "Vec2i Prod(Vec2i vec1, Vec2i vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.constructor[0]",
+      "target": "Vec3.ctor",
+      "signature": "",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.constructor[1]",
+      "target": "Vec3.ctor",
+      "signature": "float value",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.constructor[2]",
+      "target": "Vec3.ctor",
+      "signature": "float x, float y, float z",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.x",
+      "target": "Vec3.X",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.y",
+      "target": "Vec3.Y",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.z",
+      "target": "Vec3.Z",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.len",
+      "target": "Vec3.Len",
+      "signature": "float Len()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.len2",
+      "target": "Vec3.Len2",
+      "signature": "float Len2()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.lenApprox",
+      "target": "Vec3.LenApprox",
+      "signature": "float LenApprox()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.distance",
+      "target": "Vec3.Distance",
+      "signature": "float Distance(Vec3 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.distance2d",
+      "target": "Vec3.Distance2d",
+      "signature": "float Distance2d(Vec3 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.normalize",
+      "target": "Vec3.Normalize",
+      "signature": "Vec3 Normalize()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.normalizeSafe",
+      "target": "Vec3.NormalizeSafe",
+      "signature": "Vec3 NormalizeSafe()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.normalizeApprox",
+      "target": "Vec3.NormalizeApprox",
+      "signature": "Vec3 NormalizeApprox()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.set",
+      "target": "Vec3.Set",
+      "signature": "void Set(float x, float y, float z)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.isEqualEps",
+      "target": "Vec3.IsEqualEps",
+      "signature": "bool IsEqualEps(Vec3 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.abs",
+      "target": "Vec3.Abs",
+      "signature": "Vec3 Abs()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.reflect",
+      "target": "Vec3.Reflect",
+      "signature": "Vec3 Reflect(Vec3 normal)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.swap",
+      "target": "Vec3.Swap",
+      "signature": "void Swap(Vec3 vec1, Vec3 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.min",
+      "target": "Vec3.Min",
+      "signature": "Vec3 Min(Vec3 vec1, Vec3 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.max",
+      "target": "Vec3.Max",
+      "signature": "Vec3 Max(Vec3 vec1, Vec3 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.prod",
+      "target": "Vec3.Prod",
+      "signature": "Vec3 Prod(Vec3 vec1, Vec3 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.dot",
+      "target": "Vec3.Dot",
+      "signature": "float Dot(Vec3 vec1, Vec3 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.cross",
+      "target": "Vec3.Cross",
+      "signature": "Vec3 Cross(Vec3 vec1, Vec3 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec3.lerp",
+      "target": "Vec3.Lerp",
+      "signature": "Vec3 Lerp(float t, Vec3 v1, Vec3 v2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.constructor[0]",
+      "target": "Vec4.ctor",
+      "signature": "",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.constructor[1]",
+      "target": "Vec4.ctor",
+      "signature": "float value",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.constructor[2]",
+      "target": "Vec4.ctor",
+      "signature": "float x, float y, float z, float w",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.x",
+      "target": "Vec4.X",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.y",
+      "target": "Vec4.Y",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.z",
+      "target": "Vec4.Z",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.w",
+      "target": "Vec4.W",
+      "signature": "float { get; set; }",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.len",
+      "target": "Vec4.Len",
+      "signature": "float Len()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.len2",
+      "target": "Vec4.Len2",
+      "signature": "float Len2()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.lenApprox",
+      "target": "Vec4.LenApprox",
+      "signature": "float LenApprox()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.normalize",
+      "target": "Vec4.Normalize",
+      "signature": "Vec4 Normalize()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.normalizeSafe",
+      "target": "Vec4.NormalizeSafe",
+      "signature": "Vec4 NormalizeSafe()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.normalizeApprox",
+      "target": "Vec4.NormalizeApprox",
+      "signature": "Vec4 NormalizeApprox()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.set",
+      "target": "Vec4.Set",
+      "signature": "void Set(float x, float y, float z, float w)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.isEqualEps",
+      "target": "Vec4.IsEqualEps",
+      "signature": "bool IsEqualEps(Vec4 vec)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.abs",
+      "target": "Vec4.Abs",
+      "signature": "Vec4 Abs()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.swap",
+      "target": "Vec4.Swap",
+      "signature": "void Swap(Vec4 vec1, Vec4 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.min",
+      "target": "Vec4.Min",
+      "signature": "Vec4 Min(Vec4 vec1, Vec4 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.max",
+      "target": "Vec4.Max",
+      "signature": "Vec4 Max(Vec4 vec1, Vec4 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.prod",
+      "target": "Vec4.Prod",
+      "signature": "Vec4 Prod(Vec4 vec1, Vec4 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.dot",
+      "target": "Vec4.Dot",
+      "signature": "float Dot(Vec4 vec1, Vec4 vec2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "Vec4.lerp",
+      "target": "Vec4.Lerp",
+      "signature": "Vec4 Lerp(float t, Vec4 v1, Vec4 v2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "queue.constructor[0]",
+      "target": "ScriptQueue.ctor",
+      "signature": "",
+      "status": "mapped"
+    },
+    {
+      "symbol": "queue.len",
+      "target": "ScriptQueue.Len",
+      "signature": "int Len()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "queue.front",
+      "target": "ScriptQueue.Front",
+      "signature": "ScriptValue Front()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "queue.back",
+      "target": "ScriptQueue.Back",
+      "signature": "ScriptValue Back()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "queue.push",
+      "target": "ScriptQueue.Push",
+      "signature": "void Push(ScriptValue value)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "queue.pop",
+      "target": "ScriptQueue.Pop",
+      "signature": "ScriptValue Pop()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "queue.clear",
+      "target": "ScriptQueue.Clear",
+      "signature": "void Clear()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.sendMessageToAll",
+      "target": "ServerApi.SendMessageToAll",
+      "signature": "void SendMessageToAll(int r, int g, int b, string text)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.sendMessageToPlayer",
+      "target": "ServerApi.SendMessageToPlayer",
+      "signature": "void SendMessageToPlayer(EntityId playerid, int r, int g, int b, string text)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.sendPlayerMessageToPlayer",
+      "target": "ServerApi.SendPlayerMessageToPlayer",
+      "signature": "void SendPlayerMessageToPlayer(EntityId senderid, EntityId receiverid, int r, int g, int b, string text)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.sendPlayerMessageToAll",
+      "target": "ServerApi.SendPlayerMessageToAll",
+      "signature": "void SendPlayerMessageToAll(EntityId senderid, int r, int g, int b, string text)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getServerDescription",
+      "target": "ServerApi.GetServerDescription",
+      "signature": "string GetServerDescription()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setServerDescription",
+      "target": "ServerApi.SetServerDescription",
+      "signature": "bool SetServerDescription(string description)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getServerWorld",
+      "target": "ServerApi.GetServerWorld",
+      "signature": "WorldName GetServerWorld()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setServerWorld",
+      "target": "ServerApi.SetServerWorld",
+      "signature": "void SetServerWorld(WorldName world)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getServerPublic",
+      "target": "ServerApi.GetServerPublic",
+      "signature": "bool GetServerPublic()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setServerPublic",
+      "target": "ServerApi.SetServerPublic",
+      "signature": "void SetServerPublic(bool @public)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getTime",
+      "target": "ServerApi.GetTime",
+      "signature": "WorldTime GetTime()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setTime",
+      "target": "ServerApi.SetTime",
+      "signature": "void SetTime(int hour, int min, int day = 0)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getDayLength",
+      "target": "ServerApi.GetDayLength",
+      "signature": "float GetDayLength()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setDayLength",
+      "target": "ServerApi.SetDayLength",
+      "signature": "void SetDayLength(float miliseconds)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.serverLog",
+      "target": "ServerApi.ServerLog",
+      "signature": "void ServerLog(string text)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.exit",
+      "target": "ServerApi.Exit",
+      "signature": "void Exit(int exitCode = 0)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.createNpc",
+      "target": "ServerApi.CreateNpc",
+      "signature": "NpcId CreateNpc(string name, NpcInstance instance)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.destroyNpc",
+      "target": "ServerApi.DestroyNpc",
+      "signature": "bool DestroyNpc(NpcId npc_id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.isNpc",
+      "target": "ServerApi.IsNpc",
+      "signature": "bool IsNpc(NpcId npc_id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getNpcHostPlayer",
+      "target": "ServerApi.GetNpcHostPlayer",
+      "signature": "PlayerId? GetNpcHostPlayer(NpcId npc_id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setNpcHostPlayer",
+      "target": "ServerApi.SetNpcHostPlayer",
+      "signature": "bool SetNpcHostPlayer(NpcId npc_id, PlayerId? host_id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.clearNpcActions",
+      "target": "ServerApi.ClearNpcActions",
+      "signature": "void ClearNpcActions(NpcId npc_id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.pushNpcAction",
+      "target": "ServerApi.PushNpcAction",
+      "signature": "NpcActionId PushNpcAction(NpcId npc_id, NpcAction action)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getNpcActionType",
+      "target": "ServerApi.GetNpcActionType",
+      "signature": "NpcActionType GetNpcActionType(NpcActionDefinition action)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getNpcAction",
+      "target": "ServerApi.GetNpcAction",
+      "signature": "NpcActionInfo? GetNpcAction(NpcId npc_id, int index)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getNpcActions",
+      "target": "ServerApi.GetNpcActions",
+      "signature": "NpcActionEntry[]? GetNpcActions(NpcId npc_id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getNpcActionsCount",
+      "target": "ServerApi.GetNpcActionsCount",
+      "signature": "int GetNpcActionsCount(NpcId npc_id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getNpcLastActionId",
+      "target": "ServerApi.GetNpcLastActionId",
+      "signature": "NpcActionId GetNpcLastActionId(NpcId npc_id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.isNpcActionFinished",
+      "target": "ServerApi.IsNpcActionFinished",
+      "signature": "bool IsNpcActionFinished(NpcId npc_id, NpcActionId action_id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.isNpcActionTypeQueued",
+      "target": "ServerApi.IsNpcActionTypeQueued",
+      "signature": "bool IsNpcActionTypeQueued(NpcId npc_id, NpcActionType action_type)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.npcAttackMelee",
+      "target": "ServerApi.NpcAttackMelee",
+      "signature": "void NpcAttackMelee(NpcId attacker_id, EntityId enemy_id, MeleeAttack attack_type, int combo, bool turn = false)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.npcAttackRanged",
+      "target": "ServerApi.NpcAttackRanged",
+      "signature": "void NpcAttackRanged(NpcId attacker_id, EntityId enemy_id, bool turn = false)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.npcSpellCast",
+      "target": "ServerApi.NpcSpellCast",
+      "signature": "void NpcSpellCast(NpcId attacker_id, EntityId enemy_id, bool turn = false)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.npcUseClosestMob",
+      "target": "ServerApi.NpcUseClosestMob",
+      "signature": "void NpcUseClosestMob(NpcId npc_id, string sceme, int target_state)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.kick",
+      "target": "ServerApi.Kick",
+      "signature": "void Kick(PlayerId id, string reason)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.ban",
+      "target": "ServerApi.Ban",
+      "signature": "void Ban(PlayerId id, int minutes, string reason)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.addBan",
+      "target": "ServerApi.AddBan",
+      "signature": "bool AddBan(BanInfo info)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.removeBan",
+      "target": "ServerApi.RemoveBan",
+      "signature": "int RemoveBan(BanInfo info, bool single = false)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getBans",
+      "target": "ServerApi.GetBans",
+      "signature": "BanInfo[] GetBans()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.spawnPlayer",
+      "target": "ServerApi.SpawnPlayer",
+      "signature": "void SpawnPlayer(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.unspawnPlayer",
+      "target": "ServerApi.UnspawnPlayer",
+      "signature": "void UnspawnPlayer(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.respawnPlayer",
+      "target": "ServerApi.RespawnPlayer",
+      "signature": "void RespawnPlayer(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.isPlayer",
+      "target": "ServerApi.IsPlayer",
+      "signature": "bool IsPlayer(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.isPlayerConnected",
+      "target": "ServerApi.IsPlayerConnected",
+      "signature": "bool IsPlayerConnected(PlayerId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.isPlayerSpawned",
+      "target": "ServerApi.IsPlayerSpawned",
+      "signature": "bool IsPlayerSpawned(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.isPlayerDead",
+      "target": "ServerApi.IsPlayerDead",
+      "signature": "bool IsPlayerDead(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.isPlayerUnconscious",
+      "target": "ServerApi.IsPlayerUnconscious",
+      "signature": "bool IsPlayerUnconscious(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerRespawnTime",
+      "target": "ServerApi.SetPlayerRespawnTime",
+      "signature": "void SetPlayerRespawnTime(EntityId id, int respawnTime)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerRespawnTime",
+      "target": "ServerApi.GetPlayerRespawnTime",
+      "signature": "int? GetPlayerRespawnTime(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerPing",
+      "target": "ServerApi.GetPlayerPing",
+      "signature": "int? GetPlayerPing(PlayerId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerIP",
+      "target": "ServerApi.GetPlayerIP",
+      "signature": "string GetPlayerIP(PlayerId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerMacAddr",
+      "target": "ServerApi.GetPlayerMacAddr",
+      "signature": "string GetPlayerMacAddr(PlayerId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerSerial",
+      "target": "ServerApi.GetPlayerSerial",
+      "signature": "string GetPlayerSerial(PlayerId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerUID",
+      "target": "ServerApi.GetPlayerUID",
+      "signature": "string GetPlayerUID(PlayerId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerFocus",
+      "target": "ServerApi.GetPlayerFocus",
+      "signature": "EntityId? GetPlayerFocus(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerName",
+      "target": "ServerApi.SetPlayerName",
+      "signature": "bool SetPlayerName(EntityId id, string name)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerName",
+      "target": "ServerApi.GetPlayerName",
+      "signature": "string? GetPlayerName(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerColor",
+      "target": "ServerApi.SetPlayerColor",
+      "signature": "void SetPlayerColor(EntityId id, int r, int g, int b)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerColor",
+      "target": "ServerApi.GetPlayerColor",
+      "signature": "Color? GetPlayerColor(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerPosition",
+      "target": "ServerApi.SetPlayerPosition",
+      "signature": "void SetPlayerPosition(EntityId id, float x, float y, float z)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerPosition",
+      "target": "ServerApi.GetPlayerPosition",
+      "signature": "Vec3? GetPlayerPosition(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerAngle",
+      "target": "ServerApi.SetPlayerAngle",
+      "signature": "void SetPlayerAngle(EntityId id, float angle, bool interpolate = true)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerAngle",
+      "target": "ServerApi.GetPlayerAngle",
+      "signature": "float? GetPlayerAngle(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerAtVector",
+      "target": "ServerApi.GetPlayerAtVector",
+      "signature": "Vec3? GetPlayerAtVector(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerCollision",
+      "target": "ServerApi.SetPlayerCollision",
+      "signature": "void SetPlayerCollision(EntityId id, bool collision)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerCollision",
+      "target": "ServerApi.GetPlayerCollision",
+      "signature": "bool? GetPlayerCollision(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerVisual",
+      "target": "ServerApi.SetPlayerVisual",
+      "signature": "void SetPlayerVisual(EntityId id, string bodyModel, int bodyTxt, string headModel, int headTxt, int teethTxt = 0, int skinColor = 0, ItemInstance? armorInstance = null)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerVisual",
+      "target": "ServerApi.GetPlayerVisual",
+      "signature": "PlayerVisual? GetPlayerVisual(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerFatness",
+      "target": "ServerApi.SetPlayerFatness",
+      "signature": "void SetPlayerFatness(EntityId id, float fatness)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerFatness",
+      "target": "ServerApi.GetPlayerFatness",
+      "signature": "float? GetPlayerFatness(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerScale",
+      "target": "ServerApi.SetPlayerScale",
+      "signature": "void SetPlayerScale(EntityId id, float x, float y, float z)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerScale",
+      "target": "ServerApi.GetPlayerScale",
+      "signature": "Scale3? GetPlayerScale(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerInstance",
+      "target": "ServerApi.SetPlayerInstance",
+      "signature": "void SetPlayerInstance(EntityId id, NpcInstance instance)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerInstance",
+      "target": "ServerApi.GetPlayerInstance",
+      "signature": "NpcInstance? GetPlayerInstance(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerHealth",
+      "target": "ServerApi.SetPlayerHealth",
+      "signature": "void SetPlayerHealth(EntityId id, int the)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerHealth",
+      "target": "ServerApi.GetPlayerHealth",
+      "signature": "int? GetPlayerHealth(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerMaxHealth",
+      "target": "ServerApi.SetPlayerMaxHealth",
+      "signature": "void SetPlayerMaxHealth(EntityId id, int maxHealth)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerMaxHealth",
+      "target": "ServerApi.GetPlayerMaxHealth",
+      "signature": "int? GetPlayerMaxHealth(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerMana",
+      "target": "ServerApi.SetPlayerMana",
+      "signature": "void SetPlayerMana(EntityId id, int mana)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerMana",
+      "target": "ServerApi.GetPlayerMana",
+      "signature": "int? GetPlayerMana(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerMaxMana",
+      "target": "ServerApi.SetPlayerMaxMana",
+      "signature": "void SetPlayerMaxMana(EntityId id, int maxMana)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerMaxMana",
+      "target": "ServerApi.GetPlayerMaxMana",
+      "signature": "int? GetPlayerMaxMana(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerStrength",
+      "target": "ServerApi.SetPlayerStrength",
+      "signature": "void SetPlayerStrength(EntityId id, int the)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerStrength",
+      "target": "ServerApi.GetPlayerStrength",
+      "signature": "int? GetPlayerStrength(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerDexterity",
+      "target": "ServerApi.SetPlayerDexterity",
+      "signature": "void SetPlayerDexterity(EntityId id, int dexterity)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerDexterity",
+      "target": "ServerApi.GetPlayerDexterity",
+      "signature": "int? GetPlayerDexterity(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerMagicLevel",
+      "target": "ServerApi.SetPlayerMagicLevel",
+      "signature": "void SetPlayerMagicLevel(EntityId id, int magicLevel)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerMagicLevel",
+      "target": "ServerApi.GetPlayerMagicLevel",
+      "signature": "int? GetPlayerMagicLevel(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerWeaponMode",
+      "target": "ServerApi.SetPlayerWeaponMode",
+      "signature": "void SetPlayerWeaponMode(EntityId id, WeaponMode weaponMode)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerWeaponMode",
+      "target": "ServerApi.GetPlayerWeaponMode",
+      "signature": "WeaponMode GetPlayerWeaponMode(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerSkillWeapon",
+      "target": "ServerApi.SetPlayerSkillWeapon",
+      "signature": "void SetPlayerSkillWeapon(EntityId id, WeaponSkill skillId, int percentage)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerSkillWeapon",
+      "target": "ServerApi.GetPlayerSkillWeapon",
+      "signature": "int? GetPlayerSkillWeapon(EntityId id, WeaponSkill skillId)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerProtection",
+      "target": "ServerApi.GetPlayerProtection",
+      "signature": "int? GetPlayerProtection(EntityId id, DamageType damageType)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerChunk",
+      "target": "ServerApi.GetPlayerChunk",
+      "signature": "Vec2i? GetPlayerChunk(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerWorld",
+      "target": "ServerApi.SetPlayerWorld",
+      "signature": "void SetPlayerWorld(EntityId id, WorldName world, WaypointName startPointName)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerWorld",
+      "target": "ServerApi.GetPlayerWorld",
+      "signature": "WorldName? GetPlayerWorld(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerVirtualWorld",
+      "target": "ServerApi.SetPlayerVirtualWorld",
+      "signature": "void SetPlayerVirtualWorld(EntityId id, VirtualWorldId virtualWorld)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerVirtualWorld",
+      "target": "ServerApi.GetPlayerVirtualWorld",
+      "signature": "VirtualWorldId? GetPlayerVirtualWorld(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerTalent",
+      "target": "ServerApi.SetPlayerTalent",
+      "signature": "void SetPlayerTalent(EntityId id, Talent talentId, int talentValue)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerTalent",
+      "target": "ServerApi.GetPlayerTalent",
+      "signature": "int? GetPlayerTalent(EntityId id, Talent talentId)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerOverlays",
+      "target": "ServerApi.GetPlayerOverlays",
+      "signature": "MdsName[]? GetPlayerOverlays(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.applyPlayerOverlay",
+      "target": "ServerApi.ApplyPlayerOverlay",
+      "signature": "bool ApplyPlayerOverlay(EntityId id, MdsName overlay)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.removePlayerOverlay",
+      "target": "ServerApi.RemovePlayerOverlay",
+      "signature": "bool RemovePlayerOverlay(EntityId id, MdsName overlay)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.playAni",
+      "target": "ServerApi.PlayAni",
+      "signature": "void PlayAni(EntityId id, AnimationName aniName)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.stopAni",
+      "target": "ServerApi.StopAni",
+      "signature": "void StopAni(EntityId id, AnimationName aniName)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.fadeOutAni",
+      "target": "ServerApi.FadeOutAni",
+      "signature": "void FadeOutAni(EntityId id, AnimationName aniName)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerAni",
+      "target": "ServerApi.GetPlayerAni",
+      "signature": "AnimationName? GetPlayerAni(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerAniId",
+      "target": "ServerApi.GetPlayerAniId",
+      "signature": "int? GetPlayerAniId(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.playFaceAni",
+      "target": "ServerApi.PlayFaceAni",
+      "signature": "void PlayFaceAni(EntityId id, AnimationName aniName)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.stopFaceAni",
+      "target": "ServerApi.StopFaceAni",
+      "signature": "void StopFaceAni(EntityId id, AnimationName aniName)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerFaceAnis",
+      "target": "ServerApi.GetPlayerFaceAnis",
+      "signature": "FaceAnimation[] GetPlayerFaceAnis(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerArmor",
+      "target": "ServerApi.GetPlayerArmor",
+      "signature": "ItemInstance? GetPlayerArmor(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerMeleeWeapon",
+      "target": "ServerApi.GetPlayerMeleeWeapon",
+      "signature": "ItemInstance? GetPlayerMeleeWeapon(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerRangedWeapon",
+      "target": "ServerApi.GetPlayerRangedWeapon",
+      "signature": "ItemInstance? GetPlayerRangedWeapon(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerHelmet",
+      "target": "ServerApi.GetPlayerHelmet",
+      "signature": "ItemInstance? GetPlayerHelmet(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerShield",
+      "target": "ServerApi.GetPlayerShield",
+      "signature": "ItemInstance? GetPlayerShield(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerAmulet",
+      "target": "ServerApi.GetPlayerAmulet",
+      "signature": "ItemInstance? GetPlayerAmulet(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerRing",
+      "target": "ServerApi.GetPlayerRing",
+      "signature": "ItemInstance? GetPlayerRing(EntityId id, Hand handId)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerBelt",
+      "target": "ServerApi.GetPlayerBelt",
+      "signature": "ItemInstance? GetPlayerBelt(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerSpell",
+      "target": "ServerApi.GetPlayerSpell",
+      "signature": "ItemInstance? GetPlayerSpell(EntityId id, int slotId)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.equipItem",
+      "target": "ServerApi.EquipItem",
+      "signature": "void EquipItem(EntityId id, ItemInstance instance, int slotId = -1)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.unequipItem",
+      "target": "ServerApi.UnequipItem",
+      "signature": "void UnequipItem(EntityId id, ItemInstance instance)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.useItem",
+      "target": "ServerApi.UseItem",
+      "signature": "void UseItem(EntityId id, ItemInstance instance)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.useItemToState",
+      "target": "ServerApi.UseItemToState",
+      "signature": "void UseItemToState(EntityId id, ItemInstance instance, int state)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.giveItem",
+      "target": "ServerApi.GiveItem",
+      "signature": "void GiveItem(EntityId id, ItemInstance instance, int amount)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.removeItem",
+      "target": "ServerApi.RemoveItem",
+      "signature": "void RemoveItem(EntityId id, ItemInstance instance, int amount)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerInvisible",
+      "target": "ServerApi.SetPlayerInvisible",
+      "signature": "void SetPlayerInvisible(EntityId id, bool toggle)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerInvisible",
+      "target": "ServerApi.GetPlayerInvisible",
+      "signature": "bool? GetPlayerInvisible(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerCameraPosition",
+      "target": "ServerApi.GetPlayerCameraPosition",
+      "signature": "Vec3? GetPlayerCameraPosition(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerContext",
+      "target": "ServerApi.GetPlayerContext",
+      "signature": "int? GetPlayerContext(EntityId id, PlayerContext type)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerContext",
+      "target": "ServerApi.SetPlayerContext",
+      "signature": "void SetPlayerContext(EntityId id, PlayerContext type, int value)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayerStreamRadius",
+      "target": "ServerApi.GetPlayerStreamRadius",
+      "signature": "int? GetPlayerStreamRadius(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setPlayerStreamRadius",
+      "target": "ServerApi.SetPlayerStreamRadius",
+      "signature": "void SetPlayerStreamRadius(EntityId id, int radius)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.drawWeapon",
+      "target": "ServerApi.DrawWeapon",
+      "signature": "void DrawWeapon(EntityId id, WeaponMode weaponMode)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.removeWeapon",
+      "target": "ServerApi.RemoveWeapon",
+      "signature": "void RemoveWeapon(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.readySpell",
+      "target": "ServerApi.ReadySpell",
+      "signature": "void ReadySpell(EntityId id, int slotId, int manaInvested)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.unreadySpell",
+      "target": "ServerApi.UnreadySpell",
+      "signature": "void UnreadySpell(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.hitPlayer",
+      "target": "ServerApi.HitPlayer",
+      "signature": "bool HitPlayer(EntityId attackerId, EntityId victimId)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.findNearbyPlayers2d",
+      "target": "ServerApi.FindNearbyPlayers2d",
+      "signature": "EntityId[] FindNearbyPlayers2d(Vec3 position, int radius, WorldName world, VirtualWorldId virtual_world = default)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.findNearbyPlayers3d",
+      "target": "ServerApi.FindNearbyPlayers3d",
+      "signature": "EntityId[] FindNearbyPlayers3d(Vec3 position, int radius, WorldName world, VirtualWorldId virtual_world = default)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getStreamedPlayersByPlayer",
+      "target": "ServerApi.GetStreamedPlayersByPlayer",
+      "signature": "EntityId[] GetStreamedPlayersByPlayer(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getSpawnedPlayersForPlayer",
+      "target": "ServerApi.GetSpawnedPlayersForPlayer",
+      "signature": "EntityId[] GetSpawnedPlayersForPlayer(EntityId id)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getWaypoint",
+      "target": "ServerApi.GetWaypoint",
+      "signature": "Vec3 GetWaypoint(WorldName world, WaypointName name)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getNearestWaypoint",
+      "target": "ServerApi.GetNearestWaypoint",
+      "signature": "WaypointInfo GetNearestWaypoint(WorldName world, int x, int y, int z, float distance = -1f)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.addEvent",
+      "target": "SharedApi.AddEvent",
+      "signature": "bool AddEvent(string eventName)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.removeEvent",
+      "target": "SharedApi.RemoveEvent",
+      "signature": "void RemoveEvent(string eventName)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getEvents",
+      "target": "SharedApi.GetEvents",
+      "signature": "string[] GetEvents()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.toggleEvent",
+      "target": "SharedApi.ToggleEvent",
+      "signature": "void ToggleEvent(string eventName, bool toggle)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.callEvent",
+      "target": "SharedApi.CallEvent",
+      "signature": "bool CallEvent(string eventName, params ScriptValue[] arguments)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.addEventHandler",
+      "target": "SharedApi.AddEventHandler",
+      "signature": "bool AddEventHandler(string eventName, ScriptFunction func, int priority = 9999)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.removeEventHandler",
+      "target": "SharedApi.RemoveEventHandler",
+      "signature": "bool RemoveEventHandler(string eventName, ScriptFunction func)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.cancelEvent",
+      "target": "SharedApi.CancelEvent",
+      "signature": "void CancelEvent()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.eventValue",
+      "target": "SharedApi.EventValue",
+      "signature": "void EventValue(int eventValue)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.isEventCancelled",
+      "target": "SharedApi.IsEventCancelled",
+      "signature": "bool IsEventCancelled()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.isEventToggled",
+      "target": "SharedApi.IsEventToggled",
+      "signature": "bool IsEventToggled(string eventName)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getMaxSlots",
+      "target": "SharedApi.GetMaxSlots",
+      "signature": "int GetMaxSlots()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getOnlinePlayers",
+      "target": "SharedApi.GetOnlinePlayers",
+      "signature": "PlayerId[] GetOnlinePlayers()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getPlayersCount",
+      "target": "SharedApi.GetPlayersCount",
+      "signature": "int GetPlayersCount()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getHostname",
+      "target": "SharedApi.GetHostname",
+      "signature": "string GetHostname()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.md5",
+      "target": "SharedApi.Md5",
+      "signature": "string Md5(string input)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.sha1",
+      "target": "SharedApi.Sha1",
+      "signature": "string Sha1(string input)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.sha256",
+      "target": "SharedApi.Sha256",
+      "signature": "string Sha256(string input)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.sha384",
+      "target": "SharedApi.Sha384",
+      "signature": "string Sha384(string input)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.sha512",
+      "target": "SharedApi.Sha512",
+      "signature": "string Sha512(string input)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.xxh32",
+      "target": "SharedApi.Xxh32",
+      "signature": "string Xxh32(string input)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.xxh64",
+      "target": "SharedApi.Xxh64",
+      "signature": "string Xxh64(string input)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getDistance3d",
+      "target": "SharedApi.GetDistance3d",
+      "signature": "float GetDistance3d(float x1, float y1, float z1, float x2, float y2, float z2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getDistance2d",
+      "target": "SharedApi.GetDistance2d",
+      "signature": "float GetDistance2d(float x1, float y1, float x2, float y2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getVectorAngle",
+      "target": "SharedApi.GetVectorAngle",
+      "signature": "float GetVectorAngle(float x1, float y1, float x2, float y2)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.positionToChunkIndex",
+      "target": "SharedApi.PositionToChunkIndex",
+      "signature": "Vec2i PositionToChunkIndex(Vec3 position)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setUnloadCallback",
+      "target": "SharedApi.SetUnloadCallback",
+      "signature": "void SetUnloadCallback(ScriptFunction callback)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setReloadCallback",
+      "target": "SharedApi.SetReloadCallback",
+      "signature": "void SetReloadCallback(ScriptFunction callback)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setTimer",
+      "target": "SharedApi.SetTimer",
+      "signature": "TimerId? SetTimer(ScriptFunction func, int interval, int excecuteTimes, params ScriptValue[] args)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.killTimer",
+      "target": "SharedApi.KillTimer",
+      "signature": "void KillTimer(TimerId timerId)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setTimerInterval",
+      "target": "SharedApi.SetTimerInterval",
+      "signature": "void SetTimerInterval(TimerId timerId, int interval)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getTimerInterval",
+      "target": "SharedApi.GetTimerInterval",
+      "signature": "int GetTimerInterval(TimerId timerId)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.setTimerExecuteTimes",
+      "target": "SharedApi.SetTimerExecuteTimes",
+      "signature": "void SetTimerExecuteTimes(TimerId timerId, int excecuteTimes)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getTimerExecuteTimes",
+      "target": "SharedApi.GetTimerExecuteTimes",
+      "signature": "int GetTimerExecuteTimes(TimerId timerId)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.getTickCount",
+      "target": "SharedApi.GetTickCount",
+      "signature": "int GetTickCount()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.rgbToHex",
+      "target": "SharedApi.RgbToHex",
+      "signature": "string RgbToHex(int r, int g, int b)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.hexToRgb",
+      "target": "SharedApi.HexToRgb",
+      "signature": "Color HexToRgb(string hex)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.sscanf",
+      "target": "SharedApi.Sscanf",
+      "signature": "ScriptValue[]? Sscanf(string format, string text)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.wildcardMatch",
+      "target": "SharedApi.WildcardMatch",
+      "signature": "bool WildcardMatch(string pattern, string text)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onInit",
+      "target": "ApiEvents.OnInit",
+      "signature": "",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onExit",
+      "target": "ApiEvents.OnExit",
+      "signature": "",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPacket",
+      "target": "ApiEvents.OnPacket",
+      "signature": "PlayerId playerid, Packet packet",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onTick",
+      "target": "ApiEvents.OnTick",
+      "signature": "",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onBan",
+      "target": "ApiEvents.OnBan",
+      "signature": "BanInfo ban",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onUnban",
+      "target": "ApiEvents.OnUnban",
+      "signature": "BanInfo ban",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onTime",
+      "target": "ApiEvents.OnTime",
+      "signature": "int day, int hour, int min",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerCommand",
+      "target": "ApiEvents.OnPlayerCommand",
+      "signature": "PlayerId playerid, string command, string params",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerMessage",
+      "target": "ApiEvents.OnPlayerMessage",
+      "signature": "PlayerId playerid, string message",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerJoin",
+      "target": "ApiEvents.OnPlayerJoin",
+      "signature": "PlayerId playerid",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerDisconnect",
+      "target": "ApiEvents.OnPlayerDisconnect",
+      "signature": "PlayerId playerid, DisconnectReason reason",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerSpawnForPlayer",
+      "target": "ApiEvents.OnPlayerSpawnForPlayer",
+      "signature": "EntityId playerid, EntityId spawnid",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerUnspawnForPlayer",
+      "target": "ApiEvents.OnPlayerUnspawnForPlayer",
+      "signature": "EntityId playerid, EntityId spawnid",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerRespawn",
+      "target": "ApiEvents.OnPlayerRespawn",
+      "signature": "EntityId playerid",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerDead",
+      "target": "ApiEvents.OnPlayerDead",
+      "signature": "EntityId playerid, EntityId? killerid",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerDamage",
+      "target": "ApiEvents.OnPlayerDamage",
+      "signature": "EntityId playerid, EntityId? killerid, DamageDescription description",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerEquipArmor",
+      "target": "ApiEvents.OnPlayerEquipArmor",
+      "signature": "EntityId playerid, ItemInstance? instance",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerEquipMeleeWeapon",
+      "target": "ApiEvents.OnPlayerEquipMeleeWeapon",
+      "signature": "EntityId playerid, ItemInstance? instance",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerEquipRangedWeapon",
+      "target": "ApiEvents.OnPlayerEquipRangedWeapon",
+      "signature": "EntityId playerid, ItemInstance? instance",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerEquipShield",
+      "target": "ApiEvents.OnPlayerEquipShield",
+      "signature": "EntityId playerid, ItemInstance? instance",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerEquipHelmet",
+      "target": "ApiEvents.OnPlayerEquipHelmet",
+      "signature": "EntityId playerid, ItemInstance? instance",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerEquipHandItem",
+      "target": "ApiEvents.OnPlayerEquipHandItem",
+      "signature": "EntityId playerid, Hand hand, ItemInstance? instance",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerEquipAmulet",
+      "target": "ApiEvents.OnPlayerEquipAmulet",
+      "signature": "EntityId playerid, ItemInstance? instance",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerEquipRing",
+      "target": "ApiEvents.OnPlayerEquipRing",
+      "signature": "EntityId playerid, Hand handId, ItemInstance? instance",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerEquipBelt",
+      "target": "ApiEvents.OnPlayerEquipBelt",
+      "signature": "EntityId playerid, ItemInstance? instance",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerEquipSpell",
+      "target": "ApiEvents.OnPlayerEquipSpell",
+      "signature": "EntityId playerid, int slotId, ItemInstance? instance",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerChangeHealth",
+      "target": "ApiEvents.OnPlayerChangeHealth",
+      "signature": "EntityId playerid, int oldHP, int newHP",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerChangeMaxHealth",
+      "target": "ApiEvents.OnPlayerChangeMaxHealth",
+      "signature": "EntityId playerid, int oldMaxHP, int newMaxHP",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerChangeMana",
+      "target": "ApiEvents.OnPlayerChangeMana",
+      "signature": "EntityId playerid, int previous, int current",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerChangeMaxMana",
+      "target": "ApiEvents.OnPlayerChangeMaxMana",
+      "signature": "EntityId playerid, int previous, int current",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerChangeWeaponMode",
+      "target": "ApiEvents.OnPlayerChangeWeaponMode",
+      "signature": "EntityId playerid, WeaponMode oldWeaponMode, WeaponMode newWeaponMode",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerToggleFaceAni",
+      "target": "ApiEvents.OnPlayerToggleFaceAni",
+      "signature": "EntityId playerid, AnimationName aniName, bool toggle",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerChangeFocus",
+      "target": "ApiEvents.OnPlayerChangeFocus",
+      "signature": "EntityId playerid, EntityId? oldFocusId, EntityId? newFocusId",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerChangeColor",
+      "target": "ApiEvents.OnPlayerChangeColor",
+      "signature": "EntityId playerid, int r, int g, int b",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerChangeChunk",
+      "target": "ApiEvents.OnPlayerChangeChunk",
+      "signature": "EntityId playerid, Vec2i chunk_index",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerEnterWorld",
+      "target": "ApiEvents.OnPlayerEnterWorld",
+      "signature": "EntityId playerid, WorldName world",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerChangeWorld",
+      "target": "ApiEvents.OnPlayerChangeWorld",
+      "signature": "EntityId playerid, WorldName world, WaypointName waypoint",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerTakeItem",
+      "target": "ApiEvents.OnPlayerTakeItem",
+      "signature": "EntityId playerid, ItemGround itemGround",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerDropItem",
+      "target": "ApiEvents.OnPlayerDropItem",
+      "signature": "EntityId playerid, ItemGround itemGround",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerSpellSetup",
+      "target": "ApiEvents.OnPlayerSpellSetup",
+      "signature": "EntityId playerid, ItemInstance? instance",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerSpellCast",
+      "target": "ApiEvents.OnPlayerSpellCast",
+      "signature": "EntityId playerid, ItemInstance? instance, int spellLevel",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerMobInteract",
+      "target": "ApiEvents.OnPlayerMobInteract",
+      "signature": "EntityId playerid, int from, int to",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerShot",
+      "target": "ApiEvents.OnPlayerShot",
+      "signature": "EntityId playerid, ItemInstance? munition",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerTeleport",
+      "target": "ApiEvents.OnPlayerTeleport",
+      "signature": "EntityId playerid, string vobName",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onPlayerUseCheat",
+      "target": "ApiEvents.OnPlayerUseCheat",
+      "signature": "EntityId playerid, int type",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onNpcCreated",
+      "target": "ApiEvents.OnNpcCreated",
+      "signature": "NpcId npc_id",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onNpcDestroyed",
+      "target": "ApiEvents.OnNpcDestroyed",
+      "signature": "NpcId npc_id",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onNpcChangeHostPlayer",
+      "target": "ApiEvents.OnNpcChangeHostPlayer",
+      "signature": "NpcId npc_id, PlayerId? current_id, PlayerId? previous_id",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onNpcActionSent",
+      "target": "ApiEvents.OnNpcActionSent",
+      "signature": "NpcId npc_id, NpcActionType action_type, NpcActionId action_id",
+      "status": "mapped"
+    },
+    {
+      "symbol": "event.onNpcActionFinished",
+      "target": "ApiEvents.OnNpcActionFinished",
+      "signature": "NpcId npc_id, NpcActionType action_type, NpcActionId action_id, bool result",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.AC_SPEED_HACK",
+      "target": "ApiConstants.AC_SPEED_HACK",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.DISCONNECTED",
+      "target": "ApiConstants.DISCONNECTED",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.LOST_CONNECTION",
+      "target": "ApiConstants.LOST_CONNECTION",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.HAS_CRASHED",
+      "target": "ApiConstants.HAS_CRASHED",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_CLEAR_QUEUE",
+      "target": "ApiConstants.ACTION_CLEAR_QUEUE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_APPLY_OVERLAY",
+      "target": "ApiConstants.ACTION_APPLY_OVERLAY",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_REMOVE_OVERLAY",
+      "target": "ApiConstants.ACTION_REMOVE_OVERLAY",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_PLAY_ANI",
+      "target": "ApiConstants.ACTION_PLAY_ANI",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_STOP_ANI",
+      "target": "ApiConstants.ACTION_STOP_ANI",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_EQUIP_ITEM",
+      "target": "ApiConstants.ACTION_EQUIP_ITEM",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_UNEQUIP_ITEM",
+      "target": "ApiConstants.ACTION_UNEQUIP_ITEM",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_WEAPON_MODE",
+      "target": "ApiConstants.ACTION_WEAPON_MODE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_DRAW_WEAPON",
+      "target": "ApiConstants.ACTION_DRAW_WEAPON",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_REMOVE_WEAPON",
+      "target": "ApiConstants.ACTION_REMOVE_WEAPON",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_USE_ITEM",
+      "target": "ApiConstants.ACTION_USE_ITEM",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_USE_ITEM_TO_STATE",
+      "target": "ApiConstants.ACTION_USE_ITEM_TO_STATE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_READY_SPELL",
+      "target": "ApiConstants.ACTION_READY_SPELL",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_UNREADY_SPELL",
+      "target": "ApiConstants.ACTION_UNREADY_SPELL",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_ATTACK_MELEE_WEAPON",
+      "target": "ApiConstants.ACTION_ATTACK_MELEE_WEAPON",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_ATTACK_RANGED_WEAPON",
+      "target": "ApiConstants.ACTION_ATTACK_RANGED_WEAPON",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_SPELL_CAST",
+      "target": "ApiConstants.ACTION_SPELL_CAST",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_USE_MOB_SCHEME",
+      "target": "ApiConstants.ACTION_USE_MOB_SCHEME",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_SHOOT_AT",
+      "target": "ApiConstants.ACTION_SHOOT_AT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_START_AIM_AT",
+      "target": "ApiConstants.ACTION_START_AIM_AT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_STOP_AIM_AT",
+      "target": "ApiConstants.ACTION_STOP_AIM_AT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ACTION_SCRIPT",
+      "target": "ApiConstants.ACTION_SCRIPT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ATTACK_RUN",
+      "target": "ApiConstants.ATTACK_RUN",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ATTACK_FORWARD",
+      "target": "ApiConstants.ATTACK_FORWARD",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ATTACK_LEFT",
+      "target": "ApiConstants.ATTACK_LEFT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ATTACK_RIGHT",
+      "target": "ApiConstants.ATTACK_RIGHT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.DAMAGE_CTX",
+      "target": "ApiConstants.DAMAGE_CTX",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.EQUIPMENT_CTX",
+      "target": "ApiConstants.EQUIPMENT_CTX",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.DAMAGE_UNKNOWN",
+      "target": "ApiConstants.DAMAGE_UNKNOWN",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.DAMAGE_BARRIER",
+      "target": "ApiConstants.DAMAGE_BARRIER",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.DAMAGE_BLUNT",
+      "target": "ApiConstants.DAMAGE_BLUNT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.DAMAGE_EDGE",
+      "target": "ApiConstants.DAMAGE_EDGE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.DAMAGE_FIRE",
+      "target": "ApiConstants.DAMAGE_FIRE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.DAMAGE_FLY",
+      "target": "ApiConstants.DAMAGE_FLY",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.DAMAGE_MAGIC",
+      "target": "ApiConstants.DAMAGE_MAGIC",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.DAMAGE_POINT",
+      "target": "ApiConstants.DAMAGE_POINT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.DAMAGE_FALL",
+      "target": "ApiConstants.DAMAGE_FALL",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.DEBUG_MODE",
+      "target": "ApiConstants.DEBUG_MODE",
+      "signature": "bool",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.CLIENT_SIDE",
+      "target": "ApiConstants.CLIENT_SIDE",
+      "signature": "bool",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.SERVER_SIDE",
+      "target": "ApiConstants.SERVER_SIDE",
+      "signature": "bool",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.CHUNK_SIZE",
+      "target": "ApiConstants.CHUNK_SIZE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.HAND_LEFT",
+      "target": "ApiConstants.HAND_LEFT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.HAND_RIGHT",
+      "target": "ApiConstants.HAND_RIGHT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_CAT_NONE",
+      "target": "ApiConstants.ITEM_CAT_NONE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_CAT_NF",
+      "target": "ApiConstants.ITEM_CAT_NF",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_CAT_FF",
+      "target": "ApiConstants.ITEM_CAT_FF",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_CAT_MUN",
+      "target": "ApiConstants.ITEM_CAT_MUN",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_CAT_ARMOR",
+      "target": "ApiConstants.ITEM_CAT_ARMOR",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_CAT_FOOD",
+      "target": "ApiConstants.ITEM_CAT_FOOD",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_CAT_DOCS",
+      "target": "ApiConstants.ITEM_CAT_DOCS",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_CAT_POTION",
+      "target": "ApiConstants.ITEM_CAT_POTION",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_CAT_LIGHT",
+      "target": "ApiConstants.ITEM_CAT_LIGHT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_CAT_RUNE",
+      "target": "ApiConstants.ITEM_CAT_RUNE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_CAT_MAGIC",
+      "target": "ApiConstants.ITEM_CAT_MAGIC",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_DAG",
+      "target": "ApiConstants.ITEM_FLAG_DAG",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_SWD",
+      "target": "ApiConstants.ITEM_FLAG_SWD",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_AXE",
+      "target": "ApiConstants.ITEM_FLAG_AXE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_2HD_SWD",
+      "target": "ApiConstants.ITEM_FLAG_2HD_SWD",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_2HD_AXE",
+      "target": "ApiConstants.ITEM_FLAG_2HD_AXE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_SHIELD",
+      "target": "ApiConstants.ITEM_FLAG_SHIELD",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_BOW",
+      "target": "ApiConstants.ITEM_FLAG_BOW",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_CROSSBOW",
+      "target": "ApiConstants.ITEM_FLAG_CROSSBOW",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_RING",
+      "target": "ApiConstants.ITEM_FLAG_RING",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_AMULET",
+      "target": "ApiConstants.ITEM_FLAG_AMULET",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_BELT",
+      "target": "ApiConstants.ITEM_FLAG_BELT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_DROPPED",
+      "target": "ApiConstants.ITEM_FLAG_DROPPED",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_MI",
+      "target": "ApiConstants.ITEM_FLAG_MI",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_MULTI",
+      "target": "ApiConstants.ITEM_FLAG_MULTI",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_NFOCUS",
+      "target": "ApiConstants.ITEM_FLAG_NFOCUS",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_CREATEAMMO",
+      "target": "ApiConstants.ITEM_FLAG_CREATEAMMO",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_NSPLIT",
+      "target": "ApiConstants.ITEM_FLAG_NSPLIT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_DRINK",
+      "target": "ApiConstants.ITEM_FLAG_DRINK",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_TORCH",
+      "target": "ApiConstants.ITEM_FLAG_TORCH",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_THROW",
+      "target": "ApiConstants.ITEM_FLAG_THROW",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_FLAG_ACTIVE",
+      "target": "ApiConstants.ITEM_FLAG_ACTIVE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_WEAR_NO",
+      "target": "ApiConstants.ITEM_WEAR_NO",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_WEAR_TORSO",
+      "target": "ApiConstants.ITEM_WEAR_TORSO",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_WEAR_HEAD",
+      "target": "ApiConstants.ITEM_WEAR_HEAD",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.ITEM_WEAR_LIGHT",
+      "target": "ApiConstants.ITEM_WEAR_LIGHT",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.UNRELIABLE",
+      "target": "ApiConstants.UNRELIABLE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.UNRELIABLE_SEQUENCED",
+      "target": "ApiConstants.UNRELIABLE_SEQUENCED",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.RELIABLE",
+      "target": "ApiConstants.RELIABLE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.RELIABLE_ORDERED",
+      "target": "ApiConstants.RELIABLE_ORDERED",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.RELIABLE_SEQUENCED",
+      "target": "ApiConstants.RELIABLE_SEQUENCED",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEAPON_1H",
+      "target": "ApiConstants.WEAPON_1H",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEAPON_2H",
+      "target": "ApiConstants.WEAPON_2H",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEAPON_BOW",
+      "target": "ApiConstants.WEAPON_BOW",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEAPON_CBOW",
+      "target": "ApiConstants.WEAPON_CBOW",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_1H",
+      "target": "ApiConstants.TALENT_1H",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_2H",
+      "target": "ApiConstants.TALENT_2H",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_BOW",
+      "target": "ApiConstants.TALENT_BOW",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_CROSSBOW",
+      "target": "ApiConstants.TALENT_CROSSBOW",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_PICK_LOCKS",
+      "target": "ApiConstants.TALENT_PICK_LOCKS",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_PICKPOCKET",
+      "target": "ApiConstants.TALENT_PICKPOCKET",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_MAGE",
+      "target": "ApiConstants.TALENT_MAGE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_SNEAK",
+      "target": "ApiConstants.TALENT_SNEAK",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_REGENERATE",
+      "target": "ApiConstants.TALENT_REGENERATE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_FIREMASTER",
+      "target": "ApiConstants.TALENT_FIREMASTER",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_ACROBATIC",
+      "target": "ApiConstants.TALENT_ACROBATIC",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_PICKPOCKET_UNUSED",
+      "target": "ApiConstants.TALENT_PICKPOCKET_UNUSED",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_SMITH",
+      "target": "ApiConstants.TALENT_SMITH",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_RUNES",
+      "target": "ApiConstants.TALENT_RUNES",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_ALCHEMY",
+      "target": "ApiConstants.TALENT_ALCHEMY",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_THROPHY",
+      "target": "ApiConstants.TALENT_THROPHY",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_A",
+      "target": "ApiConstants.TALENT_A",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_B",
+      "target": "ApiConstants.TALENT_B",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_C",
+      "target": "ApiConstants.TALENT_C",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_D",
+      "target": "ApiConstants.TALENT_D",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_E",
+      "target": "ApiConstants.TALENT_E",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.TALENT_MAX",
+      "target": "ApiConstants.TALENT_MAX",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEAPONMODE_NONE",
+      "target": "ApiConstants.WEAPONMODE_NONE",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEAPONMODE_FIST",
+      "target": "ApiConstants.WEAPONMODE_FIST",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEAPONMODE_DAG",
+      "target": "ApiConstants.WEAPONMODE_DAG",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEAPONMODE_1HS",
+      "target": "ApiConstants.WEAPONMODE_1HS",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEAPONMODE_2HS",
+      "target": "ApiConstants.WEAPONMODE_2HS",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEAPONMODE_BOW",
+      "target": "ApiConstants.WEAPONMODE_BOW",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEAPONMODE_CBOW",
+      "target": "ApiConstants.WEAPONMODE_CBOW",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEAPONMODE_MAG",
+      "target": "ApiConstants.WEAPONMODE_MAG",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEAPONMODE_MAX",
+      "target": "ApiConstants.WEAPONMODE_MAX",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEATHER_SNOW",
+      "target": "ApiConstants.WEATHER_SNOW",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.WEATHER_RAIN",
+      "target": "ApiConstants.WEATHER_RAIN",
+      "signature": "int",
+      "status": "mapped"
+    }
+  ]
+}

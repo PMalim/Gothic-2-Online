@@ -1,0 +1,10 @@
+.reference/
+build/
+dist/
+runtime/
+**/bin/
+**/obj/
+.vs/
+*.user
+dist-linux/
+docker/nuget-offline/
