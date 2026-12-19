@@ -28,15 +28,19 @@ jobs:
         if: matrix.platform == 'windows'
         shell: pwsh
         run: ./scripts/build.ps1 -Architecture x64
-      - name: Enable the .NET dump integration tests
-        if: matrix.platform == 'linux'
-        run: |
-          runtime=$(dotnet --list-runtimes | sed -nE 's#^Microsoft\.NETCore\.App (10\.[^ ]+) \[(.*)\]$#\2/\1#p' | sort -V | tail -1)
-          test -x "$runtime/createdump"
-          sudo setcap cap_sys_ptrace=ep "$runtime/createdump"
       - name: Build and test Linux x64
         if: matrix.platform == 'linux'
-        run: bash scripts/build-linux.sh
+        run: bash scripts/build-linux.sh -E '^devtools$'
+      - name: Test the Linux watchdog dump
+        if: matrix.platform == 'linux'
+        run: |
+          docker run --rm --cap-add SYS_PTRACE --volume "${PWD}:${PWD}:ro" --workdir "${PWD}" \
+            mcr.microsoft.com/dotnet/sdk:10.0-noble bash -euc '
+              apt-get update -qq
+              apt-get install -y --no-install-recommends cmake
+              test_dir=$(mktemp -d)
+              cp build/linux-x64/CTestTestfile.cmake "$test_dir"
+              ctest --test-dir "$test_dir" --no-tests=error --output-on-failure -R "^devtools$"'
       - name: Test the type contracts and template on Linux
         if: matrix.platform == 'linux'
         shell: pwsh

@@ -28,7 +28,7 @@ dotnet publish tools/ProtocolGen -c "$config" -o "$dist/tools/ProtocolGen" -p:Us
 dotnet "$dist/tools/ProtocolGen/ProtocolGen.dll" "$dist/gamemodes/CefHello/CefHello.dll" "$dist/scripts/cef-example/protocol.g.nut" --cef
 if [[ "$test_flag" == ON ]]; then
     dotnet publish tests/BridgeTests -c "$config" -o "$build/managed-tests"
-    ctest --test-dir "$build" --output-on-failure
+    ctest --test-dir "$build" --output-on-failure "$@"
 fi
 
 archive="$PWD/dist/gothic-online-csharp-linux-$arch.tar.gz"
