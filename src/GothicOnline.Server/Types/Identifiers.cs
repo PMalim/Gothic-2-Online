@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace GothicOnline;
 
-/// <summary>Id gracza. Brak niejawnej konwersji do id NPC ani int.</summary>
+/// <summary>Identifier for a player slot, distinct from an NPC identifier.</summary>
 public readonly record struct PlayerId
 {
     public int Value { get; }
@@ -11,7 +11,7 @@ public readonly record struct PlayerId
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }
 
-/// <summary>Id NPC. Nie identyfikuje generacji obiektu; do przechowywania używaj Npc.</summary>
+/// <summary>Identifier for an NPC slot. Retain the NPC wrapper to track a specific entity lifetime.</summary>
 public readonly record struct NpcId
 {
     public int Value { get; }

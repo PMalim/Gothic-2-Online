@@ -4,9 +4,8 @@ using GothicOnline.Scripting;
 namespace GothicOnline;
 
 /// <summary>
-/// Punkt wejścia trybu gry: usługi (gracze, NPC, zdarzenia, timery, komendy…), async na wątku gry i log.
-/// Stan świata gry (czas, opis serwera, wyszukiwanie postaci) jest w <c>Server.Game.cs</c>.
-/// Wszystkie metody poza <see cref="Post"/> działają tylko na wątku gry.
+/// Game-mode entry point for entities, events, timers, commands and scripting.
+/// Use SDK services on the game thread. From a background thread, use <see cref="Post"/>.
 /// </summary>
 public sealed partial class Server
 {
@@ -15,7 +14,6 @@ public sealed partial class Server
     private volatile bool disposed;
     private int? maxSlots;
 
-    // Wewnętrzne części sesji (Bridge/, Events/, Scripting/, Threading/).
     internal NativeBridge Bridge { get; }
     internal EventRouter EventRouter { get; }
     internal FunctionRegistry Functions { get; }
@@ -33,35 +31,41 @@ public sealed partial class Server
     public NpcCollection Npcs { get; }
     public ServerEvents Events { get; }
     public ServerClock Clock { get; }
-    /// <summary>Timery SDK: After, Every. Callbacki na wątku gry, anulowane przy zatrzymaniu trybu.</summary>
+    /// <summary>One-shot and repeating timers on the game thread, cancelled when the game mode stops.</summary>
     public ServerTimers Timers { get; }
     public Chat Chat { get; }
     /// <summary>Complete documented server/shared API, with concrete classes, methods and event payloads.</summary>
     public Api.GothicApi Api { get; }
-    /// <summary>Niestandardowe moduły i skrypty; tutaj typy funkcji są sprawdzane dopiero w czasie wykonania.</summary>
+    /// <summary>Dynamic access to Squirrel functions and custom modules, with runtime type checks.</summary>
     [EditorBrowsable(EditorBrowsableState.Advanced)]
     public ScriptingApi Scripting { get; }
 
     private ServerDiagnostics? diagnostics;
     private ScriptExportService? exports;
     private Network.NetworkService? network;
+    private Cef.CefService? cef;
     private Commands.CommandService? commands;
-    /// <summary>Migawka stanu (wątki, pamięć, GC, subskrypcje) i zrzut pamięci .dmp do debugowania.</summary>
+    /// <summary>Process snapshots and memory dumps for troubleshooting.</summary>
     public ServerDiagnostics Diagnostics => diagnostics ??= new ServerDiagnostics(this);
-    /// <summary>Metody [ScriptExport] wywoływane ze skryptów .nut przez csharpCall("nazwa", ...).</summary>
+    /// <summary>Register [ScriptExport] methods callable from Squirrel through csharpCall.</summary>
     public ScriptExportService Exports => exports ??= new ScriptExportService(this);
-    /// <summary>Typowane wiadomości [Message] między trybem C# a wygenerowanym skryptem klienta.</summary>
+    /// <summary>Typed messages shared by a C# game mode and its generated Squirrel client script.</summary>
     public Network.NetworkService Network => network ??= new Network.NetworkService(this);
-    /// <summary>Komendy czatu oparte na atrybutach [Command]; /help jest wbudowane.</summary>
+    /// <summary>Opt-in event bridge to the client's in-game CEF page.</summary>
+    public Cef.CefService Cef { get { CheckThread(); return cef ??= new Cef.CefService(this); } }
+    /// <summary>Attribute-based chat commands with a built-in help command.</summary>
     public Commands.CommandService Commands => commands ??= new Commands.CommandService(this);
 
-    /// <summary>true, gdy tryb został przeładowany na działającym serwerze (hot-reload): onInit i onPlayerJoin już minęły.</summary>
+    /// <summary>True when the game mode starts after a reload on a running server.</summary>
     public bool IsHotReload { get; internal set; }
     public int MaxSlots { get { CheckThread(); return maxSlots ??= Call<int>("getMaxSlots"); } }
 
-    internal Server(NativeApi api)
+    internal Server(NativeApi api, string gamemodeDirectory)
     {
+        GamemodeDirectory = gamemodeDirectory;
         Bridge = new NativeBridge(this, api);
+        Compatibility = new(api.Version);
+        RequireCoreFunctions();
         EventRouter = new EventRouter(this, Bridge);
         Functions = new FunctionRegistry(this, Bridge);
         Queue = new GameThreadQueue(this);
@@ -79,8 +83,8 @@ public sealed partial class Server
     }
 
     /// <summary>
-    /// Handlery SDK z priorytetem przed i po handlerach trybu: tick (zegar, timery, kolejka Post) oraz cykl życia
-    /// graczy i NPC — tryb w swoim handlerze widzi już dołączonego gracza, a rozłączanego jeszcze może odczytać.
+    /// SDK handlers bracket game-mode handlers to advance the tick and track players and NPCs.
+    /// Join handlers see the new player. Disconnect handlers can still read the departing player.
     /// </summary>
     private void TrackLifecycle()
     {
@@ -107,12 +111,12 @@ public sealed partial class Server
     }
 
     /// <summary>
-    /// Prosi o przeładowanie trybu z dysku na końcu bieżącego ticka (np. z komendy admina /reload).
-    /// Nowa wersja jest wczytywana z dysku; przy hotReload = true w csharpStart plik DLL nie jest blokowany.
+    /// Requests a game-mode reload from disk at the end of the current tick.
+    /// With <c>hotReload</c> enabled in <c>csharpStart</c>, the published DLL remains writable.
     /// </summary>
     public void RequestReload() { CheckThread(); ReloadRequested = true; }
 
-    // ---- Wątek gry i async ----
+    // --- Game thread and async work ---
 
     /// <summary>Schedules work for the next server tick; safe to call from a background thread.</summary>
     public void Post(Action<Server> action)
@@ -121,13 +125,13 @@ public sealed partial class Server
         Validate.Synchronous(action);
         Queue.Post(action);
     }
-    /// <summary>Zadanie kończące się w następnym ticku, na wątku gry: <c>await server.NextTick();</c></summary>
+    /// <summary>Completes on the game thread at the start of the next server tick.</summary>
     public Task NextTick() { CheckThread(); return scheduler.NextTick(); }
-    /// <summary>Opóźnienie liczone zegarem serwera; kontynuacja wraca na wątek gry. Anulowane przy zatrzymaniu trybu.</summary>
+    /// <summary>Waits using the server clock. The continuation runs on the game thread and stopping the game mode cancels the wait.</summary>
     public Task Delay(TimeSpan delay, CancellationToken cancellationToken = default) { CheckThread(); return scheduler.Delay(delay, cancellationToken); }
     /// <summary>
-    /// Uruchamia asynchroniczną pracę z wątku gry (np. zapis do bazy) i loguje jej wyjątki.
-    /// Kod po <c>await</c> wraca na wątek gry, więc może bezpiecznie używać API G2O.
+    /// Starts asynchronous work from the game thread and logs its exceptions.
+    /// Continuations that capture the server context return to the game thread and can use the G2O API.
     /// </summary>
     public void Run(Func<Task> work)
     {
@@ -142,7 +146,7 @@ public sealed partial class Server
         if (!IsGameThread) throw new InvalidOperationException("G2O API must run on the server thread. Use Server.Post.");
     }
 
-    // ---- Dynamiczne wywołania Squirrel (dla warstwy typowanej i ScriptingApi) ----
+    // --- Dynamic Squirrel calls used by the typed and scripting APIs ---
 
     internal object? Invoke(Operation operation, long target, string? name, object?[] arguments) => Bridge.Invoke(operation, target, name, arguments);
     internal object? Call(string function, params object?[] arguments) => Invoke(Operation.Call, 0, Validate.Text(function), arguments);
@@ -157,12 +161,13 @@ public sealed partial class Server
     internal Character CharacterFromId(int id) => id < MaxSlots ? Players.Attach(id) : Npcs.Attach(id);
     internal IReadOnlyList<Character> CharactersFromIds(IEnumerable<Api.EntityId> ids) => ids.Select(id => CharacterFromId(id.Value)).ToArray();
 
-    /// <summary>Zatrzymanie trybu: anuluje async i timery, usuwa handlery G2O, zwalnia referencje Squirrel.</summary>
+    /// <summary>Stops SDK work, removes G2O handlers and releases Squirrel references.</summary>
     internal void Dispose()
     {
         if (disposed) return;
         CheckThread();
         scheduler.LeaveContext();
+        cef?.CancelRequests();
         Timers.CancelAll();
         scheduler.CancelPending();
         EventRouter.Clear();

@@ -6,26 +6,28 @@ using GothicOnline.Api;
 
 namespace GothicOnline.Network;
 
-/// <summary>Typowane wiadomości między trybem C# a skryptem klienta wygenerowanym z tych samych typów.</summary>
+/// <summary>Typed packets shared by a C# game mode and its generated client script.</summary>
 public sealed class NetworkService
 {
     private readonly Server server;
     private readonly Dictionary<Type, MessageSchema> byType = [];
     private readonly Dictionary<ushort, MessageSchema> byId = [];
     private readonly Dictionary<ushort, List<Delegate>> handlers = [];
+    private readonly Dictionary<ushort, IncomingPacketPolicy> packetPolicies = [];
     private IDisposable? subscription;
+    private IDisposable? disconnectSubscription;
     private byte channel = 250;
     internal NetworkService(Server server) => this.server = server;
 
     /// <summary>
-    /// Pierwszy bajt (UInt8) każdego pakietu tego protokołu, zgodnie z konwencją identyfikatora pakietu w G2O.
-    /// Pakiety z innym pierwszym bajtem są ignorowane. Musi być taki sam jak w wygenerowanym skrypcie klienta.
+    /// The first byte of each packet belonging to this protocol, following the G2O packet ID convention.
+    /// Set it to the value used by the generated client script.
     /// </summary>
     public byte Channel { get => channel; set { server.CheckThread(); channel = value; } }
     public IReadOnlyCollection<Type> Messages => byType.Keys;
 
     public void Register<T>() => Register(typeof(T));
-    /// <summary>Rejestruje wszystkie typy [Message] z assembly (np. trybu gry).</summary>
+    /// <summary>Registers every message type in the assembly.</summary>
     public void Register(Assembly assembly)
     {
         ArgumentNullException.ThrowIfNull(assembly);
@@ -42,32 +44,53 @@ public sealed class NetworkService
         byId.Add(schema.Id, schema);
     }
 
-    /// <summary>Wysyła wiadomość do klienta gracza.</summary>
+    /// <summary>Sends a typed message to the player's client.</summary>
     public void Send<T>(Player player, T message, PacketReliability reliability = PacketReliability.ReliableOrdered) where T : notnull
     {
         ArgumentNullException.ThrowIfNull(player);
         using var packet = Build(message);
         player.Send(packet, reliability);
     }
-    /// <summary>Wysyła wiadomość do wszystkich połączonych graczy.</summary>
+    /// <summary>Broadcasts a typed message to connected players.</summary>
     public void Broadcast<T>(T message, PacketReliability reliability = PacketReliability.ReliableOrdered) where T : notnull
     {
         using var packet = Build(message);
         server.Broadcast(packet, reliability);
     }
-    /// <summary>Obsługa wiadomości T od klienta. Wiadomość jest zwykłym obiektem C# i można ją przechowywać.</summary>
+    /// <summary>Handles a client message. The handler may retain the decoded managed object.</summary>
     public IDisposable On<T>(Action<Player, T> handler) where T : notnull
+        => Subscribe(handler, null);
+
+    /// <summary>Handles a client message with limits shared by all handlers of this message type.</summary>
+    public IDisposable On<T>(Action<Player, T> handler, PacketLimits limits) where T : notnull
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+        return Subscribe(handler, limits);
+    }
+
+    private IDisposable Subscribe<T>(Action<Player, T> handler, PacketLimits? limits) where T : notnull
     {
         ArgumentNullException.ThrowIfNull(handler);
         Validate.Synchronous(handler);
         Register<T>();
         var schema = byType[typeof(T)];
+        if (limits is not null)
+        {
+            if (packetPolicies.TryGetValue(schema.Id, out var existing) && existing.Limits != limits)
+                throw new ArgumentException($"Conflicting packet limits for {schema.Type.Name}.", nameof(limits));
+            if (existing is null) packetPolicies.Add(schema.Id, new IncomingPacketPolicy(limits));
+            if (limits.MessagesPerSecond is not null)
+                disconnectSubscription ??= server.Events.PlayerDisconnected.Subscribe(e =>
+                {
+                    foreach (var policy in packetPolicies.Values) policy.Remove(e.Player.Id);
+                });
+        }
         if (!handlers.TryGetValue(schema.Id, out var list)) handlers.Add(schema.Id, list = []);
         list.Add(handler);
         subscription ??= server.Events.PacketReceived.Subscribe(Receive);
         return new Removal(() => list.Remove(handler));
     }
-    /// <summary>Skrypt klienta (.nut) dla zarejestrowanych wiadomości i bieżącego kanału.</summary>
+    /// <summary>Generates the client Squirrel script for the registered messages and channel.</summary>
     public string GenerateClientScript() => ProtocolScript.Generate(byType.Keys, channel);
 
     private Packet Build<T>(T message) where T : notnull
@@ -91,6 +114,8 @@ public sealed class NetworkService
     {
         if (e.Packet.ReadUInt8() != channel) return;
         ushort id = e.Packet.ReadUInt16();
+        if (packetPolicies.TryGetValue(id, out var policy) &&
+            !policy.Accept(e.Player.Id, e.Packet, server.Clock.Elapsed.Ticks / TimeSpan.TicksPerSecond)) return;
         if (!byId.TryGetValue(id, out var schema) || !handlers.TryGetValue(id, out var list) || list.Count == 0)
         {
             server.Log($"Protocol: no handler for message id {id} from player {e.Player.Id}.");

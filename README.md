@@ -1,76 +1,59 @@
-# Gothic Online C# SDK 0.2
+# Gothic Online C# SDK
 
-Natywny moduł C++ ładuje .NET 10 wewnątrz serwera Gothic Online. Logikę gry piszesz w C#, używając obiektów `Player` i `Npc`, typowanych zdarzeń oraz danych gry.
+Write server-side game modes for Gothic 2 Online in C#. The native G2O module hosts .NET 10 and exposes typed players, NPCs, world operations, events, timers and chat commands. It also provides access to Squirrel functions and can generate a Squirrel client script from C# packet types.
 
-Interfejs przygotowano pod G2O **0.3.9.3**. Moduł obsługuje serwer Windows x64/x86 oraz Linux; architektura modułu i .NET Runtime musi odpowiadać procesowi G2O.
+[Download Windows and Linux builds](https://github.com/PMalim/Gothic-2-Online/releases/latest) · [Install the plugin](docs/install.md) · [Write a game mode](docs/gamemode.md) · [Connect a CEF page](docs/cef.md)
 
-## Zawartość repozytorium
+The bindings target the G2O 0.3.9 server API. The Windows x64 and Linux x64 modules were smoke-tested on G2O 0.4.1.3 with HelloGothic. See the [API coverage report](docs/api-coverage.md) for the exact binding surface.
 
-- `native/` — moduł C++ (`g2o-csharp`): most Squirrel ↔ .NET, host `nethost`, narzędzia deweloperskie.
-- `src/GothicOnline.Server/` — SDK w C#: typowane API, zdarzenia, komendy, encje, timery, protokół klient–serwer.
-- `src/GothicOnline.Hosting/` — host .NET ładowany przez moduł natywny.
-- `tools/ProtocolGen/` — generator protokołu.
-- `bindings/` — opis API G2O używany do generowania kodu.
-- `docs/` — dokumentacja (typowane API, tryb gry, debugowanie, Linux).
-- `CMakeLists.txt`, `GothicOnline.CSharp.sln`, `Directory.Build.props`, `global.json` — pliki budowania.
+When a game mode loads, the console reports the SDK version, native bridge ABI, .NET runtime, architecture and binding version. The native bridge probes the G2O event functions required to start the SDK. Game modes can use `server.SupportsG2OFunction("functionName")` for optional functions.
 
-Repozytorium nie zawiera serwera G2O, przykładowych trybów gry ani zasobów.
+Use `server.Snapshot(...)` and `server.Npcs.Snapshot(...)` for bulk reads. The module fills a typed buffer in one bridge call and the SDK returns a separate copy of the snapshot.
 
-## Wymagania
+## Repository layout
 
-- .NET SDK 10 (`global.json`),
-- CMake 3.24+ i kompilator C++20 (MSVC na Windows, GCC/Clang na Linuksie),
-- paczka hosta .NET (`Microsoft.NETCore.App.Host.<rid>`) albo ścieżka w `-DDOTNET_HOST_DIR=...`.
+| Path | Contents |
+| --- | --- |
+| `src/GothicOnline.Server` | Public C# SDK and typed bindings |
+| `src/GothicOnline.Hosting` | .NET entry point and game-mode loading |
+| `native` | C++ module and the bridge to G2O's Squirrel VM |
+| `server` | XML import and startup script copied into the runtime package |
+| `examples` | HelloGothic with chat commands and CefHello with a two-way browser panel |
+| `client/cef` | Reusable Squirrel and JavaScript bridge for the G2O CEF module |
+| `scripts`, `tools`, `bindings` | Build and test scripts, client protocol generator and binding definitions |
+| `tests` | Native/managed integration tests and compile-time API checks |
+| `templates` | Project templates installed with `dotnet new install` |
 
-## Budowanie
+## Build from source
+
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), CMake 3.24 or newer and Git. The first native build fetches the pinned G2O module API, Squirrel and Sqrat.
+
+**Windows** requires Visual Studio 2022 or newer with Desktop development with C++ and a Windows SDK. Match the G2O server architecture. For an x86 build, install the x86 .NET 10 host pack as well.
 
 ```powershell
-dotnet build GothicOnline.CSharp.sln -c Release
-cmake -S . -B build -A x64
-cmake --build build --config Release
+.\scripts\build.ps1 -Architecture x64
 ```
 
-Moduł powstaje jako `g2o-csharp.<arch>.dll` (Windows) lub `g2o-csharp.<arch>.so` (Linux) wraz z `nethost`.
+The script writes `dist/gothic-online-csharp-windows-x64.zip` and the unpacked package in `dist/windows-x64`. It builds the SDK, native module and example, then runs the integration and compile-time tests.
 
-## Pisanie trybu gry
+**Linux** requires a C++20 compiler, build tools and the .NET SDK for the target architecture. Run the build on x64 or arm64.
 
-Tryb gry to zwykła biblioteka .NET 10, która odwołuje się do `GothicOnline.Server.dll`.
-
-```csharp
-using GothicOnline;
-
-namespace MyServer;
-
-public sealed class Gamemode : IGamemode
-{
-    public void Start(Server server)
-    {
-        server.Events.Initialized.Subscribe(() => server.Log("Gotowe."));
-        server.Events.PlayerJoined.Subscribe(e =>
-        {
-            Player player = e.Player;
-            player.Instance = NpcInstance.Hero;
-            player.MaxHealth = 600;
-            player.Health = player.MaxHealth;
-            player.World = WorldName.NewWorld;
-            player.Position = new Position(0, 200, -1500);
-            player.SetRespawnDelay(TimeSpan.FromSeconds(5));
-            player.Spawn();
-            player.SendMessage(ColorRgb.Gold, "Witaj!");
-        });
-        server.Events.PlayerCommand.Subscribe(e =>
-        {
-            if (e.Command.TrimStart('/') == "heal")
-                e.Player.Health = e.Player.MaxHealth;
-        });
-    }
-}
+```bash
+bash scripts/build-linux.sh
 ```
 
-- [Typowane API, cykl życia obiektów i migracja](docs/typed-api.md)
-- [Komendy, timery, `async`, protokół klient–serwer, hot-reload](docs/gamemode-guide.md)
-- [Debugowanie w Visual Studio](docs/debugging.md)
-- [Linux](docs/linux.md)
-- [Pokrycie API](docs/api-coverage.md)
+The archive and unpacked files appear under `dist/`. Use the unpacked files with the corresponding G2O Linux server and follow the same [installation guide](docs/install.md).
 
-Licencje komponentów zewnętrznych: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+For an offline native build, use `-SqApiSource` on Windows or set `SQAPI_SOURCE` on Linux to a local checkout of the pinned dependency with its submodules. Open `GothicOnline.CSharp.slnx` to work on the managed projects separately.
+
+### Test with the official Windows server
+
+Download a Windows x64 server ZIP from the [G2O releases](https://gitlab.com/gothic-online/platform/server/-/releases), then run the test below from the repository root. It stages a private server under `build/`, checks startup and game ticks, and saves the logs.
+
+```powershell
+.\scripts\test-g2o-windows.ps1 -ServerZip C:\path\to\server-windows-x64.zip
+```
+
+The standalone repository's GitHub Actions workflow builds and tests Windows x64 and Linux x64 and runs a startup smoke test against the pinned G2O 0.4.1.3 release for each platform. Run `pwsh scripts/test-g2o-release.ps1 -Distribution dist/linux-x64` after a Linux build to run the same official release check locally.
+
+Dependency information is in [Third-party notices](THIRD_PARTY_NOTICES.md).

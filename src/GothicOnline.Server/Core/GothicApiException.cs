@@ -1,7 +1,7 @@
 namespace GothicOnline;
 
-/// <summary>Błąd wywołania natywnego API Gothic Online.</summary>
+/// <summary>A failure while calling the native Gothic Online API.</summary>
 public class GothicApiException(string message, Exception? innerException = null) : InvalidOperationException(message, innerException);
 
-/// <summary>Wersja, liczba argumentów albo typ danych z G2O nie zgadzają się z kontraktem SDK.</summary>
+/// <summary>The G2O version, argument count or data type differs from the SDK contract.</summary>
 public sealed class GothicApiContractException(string message, Exception? innerException = null) : GothicApiException(message, innerException);

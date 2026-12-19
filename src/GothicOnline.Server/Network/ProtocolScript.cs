@@ -6,15 +6,15 @@ using GothicOnline.Api;
 
 namespace GothicOnline.Network;
 
-/// <summary>Generator skryptu klienta Squirrel dla wiadomości [Message]: klasy, serializacja, wysyłanie i odbiór.</summary>
+/// <summary>Generates Squirrel types, codecs and dispatch functions for typed messages.</summary>
 public static class ProtocolScript
 {
-    /// <param name="messages">Typy [Message] (te same, które rejestruje serwer).</param>
-    /// <param name="channel">Pierwszy bajt pakietu; musi odpowiadać <see cref="NetworkService.Channel"/>.</param>
-    /// <param name="registerPacketHandler">Dodaje addEventHandler("onPacket"); false pozwala wywołać CSharpProtocol.dispatch ręcznie.</param>
+    /// <param name="messages">Message types registered on the server.</param>
+    /// <param name="channel">Packet channel. It must match <see cref="NetworkService.Channel"/>.</param>
+    /// <param name="registerPacketHandler">Automatically subscribes to onPacket. Pass false to call CSharpProtocol.dispatch yourself.</param>
     public static string Generate(IEnumerable<Type> messages, byte channel = 250, bool registerPacketHandler = true) =>
         GenerateCore(messages, channel, registerPacketHandler);
-    /// <summary>Jak <see cref="Generate(IEnumerable{Type}, byte, bool)"/>, dla wszystkich typów [Message] z assembly trybu gry.</summary>
+    /// <summary>Generates a client script for every message type in a game-mode assembly.</summary>
     public static string Generate(Assembly assembly, byte channel = 250, bool registerPacketHandler = true) =>
         GenerateCore(MessageSchema.MessageTypes(assembly), channel, registerPacketHandler);
     private static string GenerateCore(IEnumerable<Type> messages, byte channel, bool registerPacketHandler)

@@ -7,14 +7,14 @@ public sealed record CharacterRespawnedEvent(Character Character);
 
 public sealed record CharacterDiedEvent(Character Victim, Character? Killer);
 
-/// <summary>Maska obrażeń G2O. Zachowuje także bity nieznane tej wersji SDK.</summary>
+/// <summary>A G2O damage bit mask that preserves unknown flags.</summary>
 public readonly record struct DamageFlags(uint Value);
 
-/// <summary>Migawka danych obrażeń; jej przechowywanie nie utrzymuje referencji Squirrel.</summary>
+/// <summary>A damage snapshot that can be retained without keeping Squirrel references alive.</summary>
 public readonly record struct DamageInfo(int Amount, DamageFlags Flags, ItemInstance? Weapon, int DistanceCentimeters,
     int? SpellId, int SpellLevel, string? HitNode);
 
-/// <summary>Obrażenia można zmieniać lub anulować wyłącznie podczas tego callbacku.</summary>
+/// <summary>Damage can be adjusted or cancelled during this callback.</summary>
 public sealed class CharacterDamagedEvent
 {
     private readonly GameEvent scope;
@@ -52,7 +52,7 @@ public sealed record WeaponModeChangedEvent(Character Character, WeaponMode Prev
 
 public enum EquipmentSlot { Armor, MeleeWeapon, RangedWeapon, Shield, Helmet, HandItem, Amulet, Ring, Belt, Spell }
 
-/// <summary>Zmiana ekwipunku. Item null oznacza zdjęcie przedmiotu. Hand dotyczy Ring/HandItem, SpellSlot dotyczy Spell.</summary>
+/// <summary>An equipment change. A null item means removal. Hand applies to rings and hand items. SpellSlot applies to spells.</summary>
 public sealed record EquipmentChangedEvent(Character Character, EquipmentSlot Slot, ItemInstance? Item, Hand? Hand = null, int? SpellSlot = null);
 
 public sealed record FaceAnimationToggledEvent(Character Character, AnimationName Animation, bool Playing);
@@ -69,7 +69,7 @@ public sealed record SpellSetupEvent(Character Character, ItemInstance? Spell);
 
 public sealed record SpellCastEvent(Character Character, ItemInstance? Spell, int Level);
 
-/// <summary>Interakcja z obiektem MOB (łóżko, drzwi, skrzynia); stany zgodne z Gothic.</summary>
+/// <summary>Interaction with a Gothic MOB such as a bed, door or chest.</summary>
 public sealed record MobInteractionEvent(Character Character, int PreviousState, int CurrentState);
 
 public sealed record ShotEvent(Character Character, ItemInstance? Munition);

@@ -3,13 +3,13 @@ using GothicOnline.Scripting;
 
 namespace GothicOnline;
 
-/// <summary>Zdalny NPC. Destroy unieważnia ten obiekt, nawet gdy G2O ponownie przydzieli to samo id.</summary>
+/// <summary>A remote NPC. Destroying it invalidates this wrapper even if G2O reuses the ID.</summary>
 public sealed class Npc : Character
 {
     public NpcId Id { get; }
     public NpcActionQueue Actions { get; }
     internal Npc(Server owner, NpcId id) : base(owner, id.Value) { Id = id; Actions = new NpcActionQueue(this); }
-    /// <summary>Gracz symulujący NPC, albo null przy braku hosta. Gracz o id 0 jest poprawnym hostem.</summary>
+    /// <summary>The player simulating the NPC, or null for an unhosted NPC. Player ID 0 is a valid host.</summary>
     public Player? Host
     {
         get
@@ -18,11 +18,11 @@ public sealed class Npc : Character
             return id == -1 ? null : Owner.Players.Find(new PlayerId(id));
         }
     }
-    /// <summary>Zleca atak w kolejce NPC. Cel musi należeć do tej samej aktywnej sesji.</summary>
-    /// <param name="target">Gracz lub NPC; nie można podać samego id.</param>
-    /// <param name="attack">Kierunek ataku, mapowany na stałą bieżącego G2O.</param>
-    /// <param name="combo">Sekwencja Gothic, od -1; -1 pozwala wykonać następną akcję od razu.</param>
-    /// <param name="turn">Czy obracać NPC w stronę celu.</param>
+    /// <summary>Queues a melee attack against a target in the same active server session.</summary>
+    /// <param name="target">The player or NPC to attack.</param>
+    /// <param name="attack">Attack direction, mapped to a constant from the running G2O server.</param>
+    /// <param name="combo">Gothic combo sequence. Use -1 to allow the next action immediately.</param>
+    /// <param name="turn">Whether to turn toward the target.</param>
     public void AttackMelee(Character target, MeleeAttack attack = MeleeAttack.Forward, int combo = 1, bool turn = true)
     {
         EnsureUsable();
@@ -39,25 +39,25 @@ public sealed class Npc : Character
         Owner.Npcs.Retire(NativeId, this);
     }
 
-    /// <summary>Ustawia gracza symulującego NPC; null usuwa hosta. Zwraca false, gdy G2O odrzuci zmianę.</summary>
+    /// <summary>Assigns the player who simulates the NPC. Use null to clear the host. Returns false if G2O rejects the change.</summary>
     public bool SetHost(Player? host)
     {
         host?.EnsureUsable(Owner);
         return Native.SetNpcHostPlayer(Id, host?.Id);
     }
-    /// <summary>Zleca strzał z broni dystansowej do celu.</summary>
+    /// <summary>Queues a ranged attack against the target.</summary>
     public void AttackRanged(Character target, bool turn = true)
     {
         CheckTarget(target);
         Native.NpcAttackRanged(Id, target.Entity, turn);
     }
-    /// <summary>Zleca rzucenie przygotowanego czaru w cel.</summary>
+    /// <summary>Queues the prepared spell against the target.</summary>
     public void CastSpell(Character target, bool turn = true)
     {
         CheckTarget(target);
         Native.NpcSpellCast(Id, target.Entity, turn);
     }
-    /// <summary>Używa najbliższego obiektu interaktywnego (np. scheme "BENCH") i przechodzi do targetState.</summary>
+    /// <summary>Uses the nearest interactive object matching the scheme, such as BENCH, and moves it to the target state.</summary>
     public void UseClosestMob(string scheme, int targetState) => Native.NpcUseClosestMob(Id, Validate.Text(scheme), targetState);
     private void CheckTarget(Character target)
     {

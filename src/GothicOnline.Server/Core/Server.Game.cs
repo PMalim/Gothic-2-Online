@@ -1,8 +1,9 @@
+using System.Buffers;
 using GothicOnline.Api;
 
 namespace GothicOnline;
 
-// Stan gry i świata (G2O 0.3.9: server-functions/game, streamer, waypoint oraz klasy świata).
+// Game and world state from the G2O server API.
 public sealed partial class Server
 {
     private BanList? bans;
@@ -10,7 +11,7 @@ public sealed partial class Server
     private GroundItemCollection? groundItems;
     private ServerApi Native { get { CheckThread(); return Api.Server; } }
 
-    /// <summary>Opis serwera widoczny na liście serwerów.</summary>
+    /// <summary>The server description displayed in the server list.</summary>
     public string Description
     {
         get => Native.GetServerDescription();
@@ -20,25 +21,25 @@ public sealed partial class Server
             if (!Native.SetServerDescription(value)) throw new GothicApiException("G2O rejected the server description.");
         }
     }
-    /// <summary>Domyślny świat, do którego trafiają nowi gracze.</summary>
+    /// <summary>The default world for newly connected players.</summary>
     public WorldName DefaultWorld { get => Native.GetServerWorld(); set => Native.SetServerWorld(value); }
-    /// <summary>Czy serwer jest widoczny na publicznej liście.</summary>
+    /// <summary>Whether the server appears in the public list.</summary>
     public bool IsPublic { get => Native.GetServerPublic(); set => Native.SetServerPublic(value); }
     public string Hostname { get { CheckThread(); return Api.Shared.GetHostname(); } }
 
-    /// <summary>Aktualna godzina w świecie gry.</summary>
+    /// <summary>Current in-game time.</summary>
     public GameTime Time { get { WorldTime time = Native.GetTime(); return new GameTime(time.Hour, time.Minute); } }
-    /// <summary>Aktualny dzień w świecie gry.</summary>
+    /// <summary>Current day in the game world.</summary>
     public int Day => Native.GetTime().Day;
-    /// <summary>Ustawia godzinę w świecie gry (dzień bez zmian).</summary>
+    /// <summary>Sets the time of day while keeping the current day.</summary>
     public void SetTime(GameTime time) => Call("setTime", time.Hour, time.Minute);
-    /// <summary>Ustawia godzinę i dzień w świecie gry.</summary>
+    /// <summary>Sets the day and time in the game world.</summary>
     public void SetTime(GameTime time, int day)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(day);
         Native.SetTime(time.Hour, time.Minute, day);
     }
-    /// <summary>Długość doby gry w czasie rzeczywistym.</summary>
+    /// <summary>Duration of a game day in real time.</summary>
     public TimeSpan DayLength
     {
         get => TimeSpan.FromMilliseconds(Native.GetDayLength());
@@ -48,16 +49,16 @@ public sealed partial class Server
             Native.SetDayLength((float)value.TotalMilliseconds);
         }
     }
-    /// <summary>Zamyka proces serwera z danym kodem wyjścia.</summary>
+    /// <summary>Stops the G2O process with the given exit code.</summary>
     public void Exit(int exitCode = 0) => Native.Exit(exitCode);
 
-    /// <summary>Pogoda, deszcz i wiatr (klasa Sky z G2O).</summary>
+    /// <summary>Weather, rain and wind through the G2O Sky API.</summary>
     public Sky Sky { get { CheckThread(); return Api.Sky; } }
     public BanList Bans => bans ??= new BanList(this);
     public WaypointService Waypoints => waypoints ??= new WaypointService(this);
     public GroundItemCollection GroundItems => groundItems ??= new GroundItemCollection(this);
 
-    /// <summary>Wyszukuje graczy i NPC w promieniu od punktu. includeHeight=false porównuje tylko X/Z.</summary>
+    /// <summary>Finds players and NPCs within the given radius. Set <c>includeHeight</c> to false to compare only X and Z.</summary>
     public IReadOnlyList<Character> FindNearby(Position center, Distance radius, WorldName world,
         VirtualWorldId virtualWorld = default, bool includeHeight = true)
     {
@@ -76,8 +77,8 @@ public sealed partial class Server
         ApiBindingIds.GetPlayerPositionValue, ApiBindingIds.GetPlayerWorld, ApiBindingIds.GetPlayerVirtualWorld,
     ];
     /// <summary>
-    /// Stan wielu postaci naraz: 7 odczytów na postać wykonuje moduł natywny w jednym przejściu przez most
-    /// (zamiast 7 × N osobnych wywołań). Postać, której G2O już nie zna, ma <see cref="CharacterState.Exists"/> = false.
+    /// Reads several characters in one bridge call.
+    /// A character absent from G2O has <see cref="CharacterState.Exists"/> set to false.
     /// </summary>
     public IReadOnlyList<CharacterState> Snapshot(IEnumerable<Character> characters)
     {
@@ -90,6 +91,7 @@ public sealed partial class Server
             character.EnsureUsable(this);
         }
         if (list.Length == 0) return [];
+        if (Bridge.SupportsBufferedSnapshots) return SnapshotBuffered(list);
         var runtime = Api.Runtime;
         object?[] raw = runtime.Batch(StateColumns, Array.ConvertAll(list, c => c.NativeId));
         try
@@ -110,7 +112,28 @@ public sealed partial class Server
         finally { ApiRuntime.Release(raw); }
     }
 
-    /// <summary>Wysyła pakiet do wszystkich połączonych graczy.</summary>
+    private CharacterState[] SnapshotBuffered(Character[] characters)
+    {
+        NativeSnapshotRow[] buffer = ArrayPool<NativeSnapshotRow>.Shared.Rent(characters.Length);
+        try
+        {
+            Span<NativeSnapshotRow> rows = buffer.AsSpan(0, characters.Length);
+            for (int i = 0; i < rows.Length; i++) rows[i].EntityId = characters[i].NativeId;
+            WorldName[] worlds = Bridge.ReadSnapshot(SnapshotKind.Characters, StateColumns, rows);
+            var states = new CharacterState[characters.Length];
+            for (int i = 0; i < states.Length; i++)
+            {
+                ref readonly NativeSnapshotRow row = ref rows[i];
+                WorldName? world = row.WorldIndex == -1 ? null : worlds[row.WorldIndex];
+                states[i] = new CharacterState(characters[i], row.Exists, row.IsSpawned, row.IsDead, row.Health,
+                    row.MaxHealth, row.Position, world, new VirtualWorldId(row.ModeOrVirtualWorld));
+            }
+            return states;
+        }
+        finally { ArrayPool<NativeSnapshotRow>.Shared.Return(buffer); }
+    }
+
+    /// <summary>Sends a packet to all connected players.</summary>
     public void Broadcast(Packet packet, PacketReliability reliability = PacketReliability.ReliableOrdered)
     {
         ArgumentNullException.ThrowIfNull(packet);

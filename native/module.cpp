@@ -16,6 +16,7 @@
 #include <limits>
 #include <memory>
 #include <cstring>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -36,6 +37,8 @@ int dispatch_depth{};
 ManagedApi managed{sizeof(ManagedApi), 3};
 int live_functions{};
 struct Handle { HSQOBJECT object; int references; };
+// Optional native-side filter: only these entity ids (first event argument) and/or at most one dispatch
+// per entity every throttle_ms. Filtered emissions never cross into .NET.
 struct EventFilter {
     std::unordered_set<int64_t> ids;
     int32_t throttle_ms = 0;
@@ -80,6 +83,9 @@ std::string last_error() {
 }
 void require(SQRESULT result) { if (SQ_FAILED(result)) throw std::runtime_error(last_error()); }
 
+// Squirrel strings for every name the bridge looks up (functions, owners, classes, record fields).
+// They are created once per csharpStart, because the configured code page can differ between starts,
+// so a call no longer converts and allocates its name on every round trip.
 struct KeySlot { HSQOBJECT object{}; bool ready{}; };
 std::array<KeySlot, std::size(api_bindings)> binding_keys{}, binding_owners{}, binding_classes{};
 std::array<std::array<KeySlot, 8>, std::size(api_projections)> projection_keys{};
@@ -199,6 +205,8 @@ void read_value(SQInteger index, Value& value, int depth = 0) {
 bool is_primitive(Kind kind) {
     return kind == Kind::Null || kind == Kind::Bool || kind == Kind::Integer || kind == Kind::Float || kind == Kind::String;
 }
+// Reads the documented fields of a record (table or class instance, e.g. Vec3 or {day, hour, min})
+// inside the module and returns them as one positional Kind::Array. No Squirrel handle crosses the bridge.
 void read_record(SQInteger index, int32_t projection, Value& value) {
     const auto& shape = api_projections[projection];
     if (index < 0) index = sq_gettop(vm) + index + 1;
@@ -239,6 +247,8 @@ void read_projection(SQInteger index, int32_t projection, Value& value) {
     }
     value = {Kind::Array, static_cast<int32_t>(count), 0, 0, items.release()};
 }
+// An instance result must belong to the documented class. A class missing from the root table
+// (not exposed by this G2O build) is not treated as an error.
 void check_result_class(int32_t binding_index) {
     const auto& binding = api_bindings[binding_index];
     if (!binding.result_class[0] || sq_gettype(vm, -1) != OT_INSTANCE) return;
@@ -314,10 +324,13 @@ void push_value(const Value& value, int depth = 0) {
     default: throw std::runtime_error("Unknown bridge value kind.");
     }
 }
+// Logs a slow-call warning and anything the watchdog thread queued (it may not touch the VM itself).
 void log_devtools(const std::string& warning) {
     if (!warning.empty()) log_text(("[C#] " + warning).c_str());
     for (const auto& message : devtools::take_messages()) log_text(("[C#] " + message).c_str());
 }
+// Calls into C# with the Squirrel arguments [first, last] and pushes the result. Token 0 is the
+// [ScriptExport] dispatcher (csharpCall), other tokens are C# functions passed to Squirrel.
 SQInteger call_managed(int64_t token, SQInteger first, SQInteger last, std::string label) {
     const auto count = first <= last ? last - first + 1 : 0;
     std::vector<Value> arguments(static_cast<size_t>(count));
@@ -361,8 +374,10 @@ SQInteger function_callback(HSQUIRRELVM callback_vm) {
     SQUserPointer pointer{};
     if (SQ_FAILED(sq_getuserdata(vm, -1, &pointer, nullptr))) return sq_throwerror(vm, "Missing callback capture.");
     auto token = static_cast<FunctionCapture*>(pointer)->token;
+    // Arguments sit between the environment (1) and the captured userdata (top).
     return call_managed(token, 2, sq_gettop(vm) - 1, "callback");
 }
+// csharpCall(name, ...): calls a C# method marked [ScriptExport(name)] from any Squirrel script.
 SQInteger export_call(HSQUIRRELVM call_vm) {
     if (call_vm != vm) return sq_throwerror(call_vm, "Wrong VM.");
     if (!active || stopping || !managed.invoke_function) return sq_throwerror(vm, "C# gamemode is not running.");
@@ -372,6 +387,8 @@ SQInteger export_call(HSQUIRRELVM call_vm) {
     std::string label = "csharpCall " + std::string(name);
     return call_managed(0, 2, sq_gettop(vm), std::move(label));
 }
+// Reads the result at the top of the stack as the binding describes it: projected record,
+// or a plain value whose instance class and kind are checked.
 void finish_binding_result(int32_t binding_index, Value& output) {
     const auto& binding = api_bindings[binding_index];
     if (binding.projection >= 0) read_projection(-1, binding.projection, output);
@@ -384,6 +401,9 @@ void finish_binding_result(int32_t binding_index, Value& output) {
         throw std::runtime_error(std::string("Binding return type mismatch: ") + binding.name);
     }
 }
+// Batch: args[0] = array of binding ids (root functions taking one integer id), args[1] = array of
+// entity ids. Every binding runs for every id inside the module; the result is one row-major
+// array [entity0: binding0..m-1, entity1: ...]. N x M getters cost one bridge round trip.
 void run_batch(const Value* args, int32_t count, Value& output) {
     if (count != 2 || args[0].kind != Kind::Array || args[1].kind != Kind::Array)
         throw std::runtime_error("Batch expects an array of binding ids and an array of entity ids.");
@@ -425,6 +445,137 @@ void run_batch(const Value* args, int32_t count, Value& output) {
     output = {Kind::Array, static_cast<int32_t>(total), 0, 0, results.release()};
 }
 
+// Snapshot columns use the same binding IDs and order as the SDK's generic batch fallback.
+struct SnapshotGetters {
+    SQInteger root;
+    const int32_t* columns;
+
+    template <class Reader>
+    auto read(int column, int32_t entity, Reader reader) const {
+        const auto index = columns[column];
+        push_key(binding_keys[index], api_bindings[index].name);
+        require(sq_get(vm, root));
+        sq_push(vm, root);
+        sq_pushinteger(vm, entity);
+        require(sq_call(vm, 2, SQTrue, SQTrue));
+        auto value = reader(api_bindings[index]);
+        sq_pop(vm, 2);
+        return value;
+    }
+};
+
+int32_t snapshot_integer(const ApiBinding& binding) {
+    SQInteger value{};
+    if (sq_gettype(vm, -1) != OT_INTEGER || SQ_FAILED(sq_getinteger(vm, -1, &value))
+        || value < std::numeric_limits<int32_t>::min() || value > std::numeric_limits<int32_t>::max())
+        throw std::runtime_error(std::string("Expected a 32-bit integer from ") + binding.name);
+    return static_cast<int32_t>(value);
+}
+
+std::optional<int32_t> snapshot_optional_integer(const ApiBinding& binding) {
+    if (sq_gettype(vm, -1) == OT_NULL) return std::nullopt;
+    return snapshot_integer(binding);
+}
+
+bool snapshot_bool(const ApiBinding& binding) {
+    SQBool value{};
+    if (sq_gettype(vm, -1) != OT_BOOL || SQ_FAILED(sq_getbool(vm, -1, &value)))
+        throw std::runtime_error(std::string("Expected a boolean from ") + binding.name);
+    return value != 0;
+}
+
+bool snapshot_position(const ApiBinding& binding, SnapshotRow& row) {
+    const auto type = sq_gettype(vm, -1);
+    if (type == OT_NULL) return false;
+    if ((type != OT_TABLE && type != OT_INSTANCE) || binding.projection < 0
+        || api_projections[binding.projection].array || api_projections[binding.projection].count != 3)
+        throw std::runtime_error("Expected a position with three coordinates.");
+    const auto index = sq_gettop(vm);
+    const auto& shape = api_projections[binding.projection];
+    float* const coordinates[] = {&row.x, &row.y, &row.z};
+    for (int i = 0; i < 3; ++i) {
+        push_key(projection_keys[binding.projection][i], shape.fields[i]);
+        require(sq_get(vm, index));
+        SQFloat value{};
+        if (sq_gettype(vm, -1) != OT_FLOAT || SQ_FAILED(sq_getfloat(vm, -1, &value))
+            || !std::isfinite(value) || std::abs(value) > std::numeric_limits<float>::max())
+            throw std::runtime_error("Expected a finite float coordinate.");
+        *coordinates[i] = static_cast<float>(value);
+        sq_pop(vm, 1);
+    }
+    return true;
+}
+
+void run_snapshot(SnapshotKind kind, const Value* args, int32_t count, Value& output) {
+    constexpr int32_t column_count = 7;
+    constexpr int32_t column_bytes = column_count * sizeof(int32_t);
+    constexpr int32_t row_bytes = sizeof(SnapshotRow);
+    if ((kind != SnapshotKind::Characters && kind != SnapshotKind::Npcs) || count != 2
+        || args[0].kind != Kind::Blob || !args[0].data || args[0].length != column_bytes
+        || args[1].kind != Kind::Blob || !args[1].data || args[1].length < 0
+        || args[1].length % row_bytes != 0 || args[1].length / row_bytes > 100000 / column_count)
+        throw std::runtime_error("Invalid snapshot buffers.");
+    const auto* columns = static_cast<const int32_t*>(args[0].data);
+    for (int i = 0; i < column_count; ++i) {
+        if (columns[i] < 0 || static_cast<size_t>(columns[i]) >= std::size(api_bindings))
+            throw std::runtime_error("Unknown snapshot binding id.");
+        const auto& binding = api_bindings[columns[i]];
+        if (binding.operation != Operation::Call || binding.owner[0] || binding.minimum != 1 || binding.maximum != 1)
+            throw std::runtime_error("Snapshot requires root getters with one argument.");
+    }
+
+    auto* rows = static_cast<SnapshotRow*>(args[1].data);
+    const auto row_count = args[1].length / row_bytes;
+    std::unordered_map<std::string, int32_t, TextHash, std::equal_to<>> worlds;
+    sq_pushroottable(vm);
+    const SnapshotGetters getter{sq_gettop(vm), columns};
+    const auto world_index = [&](const ApiBinding&) {
+        if (sq_gettype(vm, -1) == OT_NULL) return int32_t{-1};
+        const SQChar* text{};
+        if (sq_gettype(vm, -1) != OT_STRING || SQ_FAILED(sq_getstring(vm, -1, &text)))
+            throw std::runtime_error("Expected a world name.");
+        const std::string_view name(text, static_cast<size_t>(sq_getsize(vm, -1)));
+        if (auto match = worlds.find(name); match != worlds.end()) return match->second;
+        const auto next = static_cast<int32_t>(worlds.size());
+        return worlds.emplace(std::string(name), next).first->second;
+    };
+
+    for (int32_t i = 0; i < row_count; ++i) {
+        auto& row = rows[i];
+        const int32_t id = row.entity_id;
+        row = {};
+        row.world_index = -1;
+        row.host = -1;
+        const auto position = [&](const ApiBinding& binding) { return snapshot_position(binding, row); };
+        std::optional<int32_t> health;
+        if (kind == SnapshotKind::Npcs) {
+            if (getter.read(0, id, snapshot_bool)) row.flags |= Dead;
+            row.host = getter.read(1, id, snapshot_optional_integer).value_or(-1);
+            if (getter.read(2, id, position)) row.flags |= HasPosition;
+            row.pending_actions = getter.read(3, id, snapshot_integer);
+            row.mode_or_virtual_world = getter.read(4, id, snapshot_integer);
+            health = getter.read(5, id, snapshot_optional_integer);
+            row.max_health = getter.read(6, id, snapshot_optional_integer).value_or(0);
+        } else {
+            if (getter.read(0, id, snapshot_bool)) row.flags |= Spawned;
+            if (getter.read(1, id, snapshot_bool)) row.flags |= Dead;
+            health = getter.read(2, id, snapshot_optional_integer);
+            row.max_health = getter.read(3, id, snapshot_optional_integer).value_or(0);
+            if (getter.read(4, id, position)) row.flags |= HasPosition;
+            row.world_index = getter.read(5, id, world_index);
+            row.mode_or_virtual_world = getter.read(6, id, snapshot_optional_integer).value_or(0);
+        }
+        row.health = health.value_or(0);
+        if (health.has_value()) row.flags |= HasHealth;
+    }
+    output.kind = Kind::Array;
+    if (!worlds.empty()) {
+        output.data = new Value[worlds.size()]{};
+        output.length = static_cast<int32_t>(worlds.size());
+        for (const auto& [name, index] : worlds) set_string(static_cast<Value*>(output.data)[index], utf8(name));
+    }
+}
+
 int32_t __cdecl invoke(Operation op, int64_t target, const char* name, const Value* args, int32_t count, Value* output) noexcept {
     *output = {};
     devtools::count_bridge_call();
@@ -451,6 +602,19 @@ int32_t __cdecl invoke(Operation op, int64_t target, const char* name, const Val
             name = binding->name;
         }
         if (op == Operation::Batch) { run_batch(args, count, *output); return 0; }
+        if (op == Operation::Snapshot) { run_snapshot(static_cast<SnapshotKind>(target), args, count, *output); return 0; }
+        if (op == Operation::HasFunction) {
+            sq_pushroottable(vm);
+            sq_pushstring(vm, name, -1);
+            bool callable = false;
+            const auto found = SqModule::api->rawget ? sq_rawget(vm, -2) : sq_get(vm, -2);
+            if (SQ_SUCCEEDED(found)) {
+                const auto type = sq_gettype(vm, -1);
+                callable = type == OT_CLOSURE || type == OT_NATIVECLOSURE;
+            } else if (SqModule::api->reseterror) sq_reseterror(vm);
+            *output = {Kind::Bool, 0, callable ? 1 : 0, 0, nullptr};
+            return 0;
+        }
         if (op == Operation::Identity) {
             if (count != 1) throw std::runtime_error("Identity expects one value.");
             push_value(args[0]); read_value(-1, *output); return 0;
@@ -535,6 +699,7 @@ int32_t __cdecl invoke(Operation op, int64_t target, const char* name, const Val
         } else {
             require(sq_get(vm, -2));
             if (op == Operation::Call) {
+                // [environment, callable] -> [callable, environment, args...]
                 sq_push(vm, -2);
                 for (int32_t i = 0; i < count; ++i) push_value(args[i]);
                 require(sq_call(vm, count + 1, SQTrue, SQTrue));
@@ -554,8 +719,9 @@ int32_t __cdecl invoke(Operation op, int64_t target, const char* name, const Val
 
 SQInteger event_callback(HSQUIRRELVM event_vm) {
     if (!active || stopping || event_vm != vm) return 0;
-    const auto count = sq_gettop(vm) - 3;
+    const auto count = sq_gettop(vm) - 3; // environment + captured token + captured argument shape
     if (count < 0) return 0;
+    // sq_newclosure binds free variables in reverse push order: [..., shape, token].
     SQInteger token{}, shape{};
     sq_getinteger(vm, -1, &token);
     sq_getinteger(vm, -2, &shape);
@@ -563,6 +729,7 @@ SQInteger event_callback(HSQUIRRELVM event_vm) {
     auto handler = handlers.find(token);
     if (handler == handlers.end()) return 0;
     if (auto* filter = handler->second.filter.get()) {
+        // The first argument identifies the player/NPC; events without an integer first argument are not filtered by id.
         SQInteger entity = 0;
         const bool has_entity = count > 0 && sq_gettype(vm, 2) == OT_INTEGER && SQ_SUCCEEDED(sq_getinteger(vm, 2, &entity));
         if (!filter->ids.empty() && has_entity && !filter->ids.contains(entity)) return 0;
@@ -579,6 +746,7 @@ SQInteger event_callback(HSQUIRRELVM event_vm) {
     ++dispatch_depth;
     std::string warning;
     try {
+        // Arguments are read once per native handler; C# fans them out to every subscriber of the group.
         for (SQInteger i = 0; i < count; ++i) {
             int32_t projection = -1;
             if (shape >= 0 && i < api_event_shapes[shape].count) projection = api_event_shapes[shape].arguments[static_cast<size_t>(i)];
@@ -594,6 +762,7 @@ SQInteger event_callback(HSQUIRRELVM event_vm) {
     log_devtools(warning);
     return 0;
 }
+// Native filter for an event subscription (see EventFilter). ids == nullptr/count 0 and throttle 0 removes it.
 int32_t __cdecl set_filter(int64_t token, const int64_t* ids, int32_t count, int32_t throttle_ms) noexcept {
     try {
         check_thread();
@@ -655,7 +824,7 @@ int32_t __cdecl unsubscribe(int64_t token) noexcept {
     } catch (const std::exception& error) { log_text(error.what()); return -1; }
     catch (...) { return -1; }
 }
-NativeApi native{sizeof(NativeApi), 4, invoke, free_value, reference, subscribe, unsubscribe, log_text, set_filter};
+NativeApi native{sizeof(NativeApi), 6, invoke, free_value, reference, subscribe, unsubscribe, log_text, set_filter};
 
 void stop() {
     check_thread();
@@ -673,6 +842,7 @@ void stop() {
     sq_collectgarbage(vm);
     stopping = false;
 }
+// Directory of this module file; the .NET host lives in its "csharp" subdirectory.
 std::filesystem::path module_directory() {
 #ifdef _WIN32
     HMODULE module{};
@@ -690,8 +860,10 @@ std::filesystem::path module_directory() {
     return std::filesystem::absolute(std::filesystem::path(info.dli_fname)).parent_path();
 #endif
 }
+// UTF-8 std::string <-> filesystem path, the same on Windows (wide paths) and Linux.
 std::filesystem::path utf8_path(const std::string& value) { return std::filesystem::path(std::u8string(value.begin(), value.end())); }
 std::string path_utf8(const std::filesystem::path& value) { auto text = value.u8string(); return std::string(text.begin(), text.end()); }
+// Parameters of the last csharpStart, reused by hot reload.
 struct StartParameters { std::string assembly; std::string type; bool watch{}; };
 StartParameters started;
 bool reload_pending{};
@@ -702,6 +874,7 @@ void start_managed(bool reload) {
     if (active) throw std::runtime_error("C# gamemode is already started.");
     if (!handlers.empty()) throw std::runtime_error("Previous event handlers could not be removed. Restart the server.");
     const auto initialize = load_managed_host(module_directory());
+    // Allow API calls and event registration during the managed Start method.
     active = true;
     const int32_t flags = (started.watch ? StartWatch : 0) | (reload ? StartReload : 0);
     if (initialize(&native, &managed, started.assembly.c_str(), started.type.c_str(), flags) != 0) {
@@ -710,6 +883,8 @@ void start_managed(bool reload) {
     }
 }
 
+// Runs from the module's own onTick handler, i.e. outside any C# dispatch: stop the old gamemode,
+// then let the host load the new build or restore the last working package.
 void reload_now() {
     reload_pending = false;
     log_text("[C#] Hot reload: restarting the gamemode.");
@@ -721,12 +896,13 @@ void reload_now() {
 SQInteger native_tick(HSQUIRRELVM tick_vm) {
     if (tick_vm != vm || dispatch_depth || stopping || started.assembly.empty()) return 0;
     devtools::count_tick();
-    log_devtools({});
+    log_devtools({}); // watchdog reports queued while the game thread was stuck
     bool requested = reload_pending;
-    if (!requested && managed.control) requested = managed.control(0) == 1;
+    if (!requested && managed.control) requested = managed.control(0) == 1; // file watcher or Server.RequestReload
     if (requested) reload_now();
     return 0;
 }
+// The module's own lightweight onTick handler (one per csharpStart/csharpStop pair, kept across reloads).
 void register_tick() {
     if (tick_registered) return;
     Stack stack;
@@ -737,7 +913,7 @@ void register_tick() {
     sq_newclosure(vm, native_tick, 0);
     require(sq_getstackobj(vm, -1, &tick_closure));
     sq_addref(vm, &tick_closure);
-    sq_pushinteger(vm, std::numeric_limits<int32_t>::max());
+    sq_pushinteger(vm, std::numeric_limits<int32_t>::max()); // after every other tick handler
     try {
         require(sq_call(vm, 4, SQTrue, SQTrue));
         SQBool ok{}; require(sq_getbool(vm, -1, &ok));
@@ -758,6 +934,7 @@ void unregister_tick() {
     tick_registered = false;
 }
 
+// csharpStart(assemblyPath, typeName, codePage = 1250, hotReload = false)
 SQInteger start_script(HSQUIRRELVM) {
     try {
         check_thread();
@@ -793,6 +970,8 @@ SQInteger stop_script(HSQUIRRELVM) {
     }
     catch (const std::exception& error) { auto text = squirrel_text(error.what()); return sq_throwerror(vm, text.c_str()); }
 }
+// csharpDiagnostics(): log a snapshot (PID, game thread TID, memory, GC, subscriptions).
+// csharpDump(): write a full memory dump (dumps/csharp-*.dmp) for Visual Studio.
 SQInteger control_script(int32_t command) {
     if (!active || !managed.control) return sq_throwerror(vm, "C# gamemode is not running.");
     if (managed.control(command) != 0) return sq_throwerror(vm, "C# diagnostics failed; see the server log.");
@@ -800,6 +979,7 @@ SQInteger control_script(int32_t command) {
 }
 SQInteger diagnostics_script(HSQUIRRELVM) { return control_script(2); }
 SQInteger dump_script(HSQUIRRELVM) { return control_script(3); }
+// csharpWatchdog(slowMs, hangMs = 10000, dumpOnHang = true): thresholds of the native watchdog (0 = off).
 SQInteger watchdog_script(HSQUIRRELVM) {
     devtools::Settings settings = devtools::settings();
     SQInteger value{}; SQBool flag{};
@@ -809,6 +989,7 @@ SQInteger watchdog_script(HSQUIRRELVM) {
     devtools::configure(settings);
     sq_pushbool(vm, SQTrue); return 1;
 }
+// csharpStats(reset = false): table { ticks, bridgeCalls, managedCalls, managedMs, slowCalls, hangs, lastDump, slowest = [{name, calls, totalMs, maxMs}] }.
 void slot(const char* key) { sq_pushstring(vm, key, -1); }
 SQInteger stats_script(HSQUIRRELVM) {
     const auto stats = devtools::snapshot();
@@ -835,6 +1016,7 @@ SQInteger stats_script(HSQUIRRELVM) {
     if (sq_gettop(vm) >= 3 && SQ_SUCCEEDED(sq_getbool(vm, 2, &reset)) && reset) devtools::reset_stats();
     return 1;
 }
+// csharpReload(): restart the gamemode from disk at the end of the current server tick.
 SQInteger reload_script(HSQUIRRELVM) {
     if (started.assembly.empty()) return sq_throwerror(vm, "csharpStart was not called.");
     reload_pending = true;
@@ -848,7 +1030,7 @@ void bind(const char* name, SQFUNCTION function) {
 }
 
 extern "C" SQRESULT SQRAT_API sqmodule_load(HSQUIRRELVM squirrel_vm, HSQAPI api) {
-    if (vm) return SQ_ERROR;
+    if (vm) return SQ_ERROR; // one VM per module instance
     SqModule::Initialize(squirrel_vm, api);
     vm = squirrel_vm; owner = std::this_thread::get_id();
     try {
@@ -864,7 +1046,8 @@ extern "C" SQRESULT SQRAT_API sqmodule_unload(HSQUIRRELVM, HSQAPI) {
         if (managed.control) managed.control(1);
         unregister_tick();
         devtools::stop();
-        if (!handlers.empty() || live_functions != 0) return SQ_ERROR;
+        if (!handlers.empty() || live_functions != 0) return SQ_ERROR; // native closures can outlive managed code
+        // Root closures also contain native function pointers. Remove before unloading.
         Stack stack;
         sq_pushroottable(vm);
         for (auto name : {"csharpStart", "csharpStop", "csharpReload", "csharpDiagnostics", "csharpDump", "csharpCall", "csharpWatchdog", "csharpStats"}) {

@@ -25,17 +25,18 @@ extern char** environ;
 
 namespace devtools {
 namespace {
-std::mutex mutex;
+std::mutex mutex;                 // guards settings, watched label, messages, last dump
 Settings current;
 std::atomic<int64_t> watch_started{0};
 std::string watch_label;
 bool watch_reported = false;
 std::atomic<int64_t> game_thread{0};
-int depth = 0;
+int depth = 0;                    // game thread only
 std::vector<std::string> messages;
 std::filesystem::path dotnet;
 std::string last_dump;
 
+// Statistics: game thread only, except the atomics.
 std::atomic<uint64_t> bridge_calls{0};
 std::atomic<uint64_t> hangs{0};
 uint64_t ticks = 0, managed_calls = 0, slow_calls = 0;
@@ -67,6 +68,8 @@ std::string format_ms(double ms) {
     std::snprintf(text, sizeof(text), "%.1f", ms);
     return text;
 }
+// Watchdog output must not touch Squirrel (the game thread owns the VM): stderr + logs/csharp-watchdog.log,
+// plus a copy queued for the game thread's log once it runs again.
 void report(const std::string& message) {
     std::string line = "[" + timestamp("%Y-%m-%d %H:%M:%S") + "] " + message;
     std::fprintf(stderr, "[C#] %s\n", line.c_str());
@@ -89,7 +92,7 @@ void watch() {
         const int64_t elapsed_ms = (now_ns() - started) / 1'000'000;
         if (elapsed_ms < current.hang_ms) continue;
         watch_reported = true;
-        if (debugger_present()) continue;
+        if (debugger_present()) continue; // paused at a breakpoint is not a hang
         const std::string label = watch_label;
         const bool dump = current.dump_on_hang;
         lock.unlock();
@@ -185,6 +188,7 @@ std::string write_dump(const std::filesystem::path& requested) {
     CloseHandle(file);
     if (!ok) throw std::runtime_error("MiniDumpWriteDump failed (Win32 error " + std::to_string(error) + ")");
 #else
+    // createdump ships with the .NET runtime: <dotnet>/shared/Microsoft.NETCore.App/<version>/createdump.
     std::filesystem::path tool;
     std::error_code ignored;
     for (const auto& entry : std::filesystem::directory_iterator(dotnet / "shared" / "Microsoft.NETCore.App", ignored))
@@ -232,6 +236,7 @@ std::string ManagedCall::finish() {
     const Settings settings = devtools::settings();
     if (settings.slow_ms <= 0 || ms < settings.slow_ms || debugger_present()) return {};
     ++slow_calls;
+    // At most one warning per label every 5 s, so a slow handler in onTick does not flood the log.
     if (ended - aggregate.last_warning_ns < 5'000'000'000LL) return {};
     aggregate.last_warning_ns = ended;
     return "Slow C# call: '" + label_ + "' took " + format_ms(ms) + " ms (threshold " + std::to_string(settings.slow_ms) +

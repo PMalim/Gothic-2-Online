@@ -2,12 +2,12 @@ using GothicOnline.Scripting;
 
 namespace GothicOnline;
 
-/// <summary>Konwersja i zwalnianie wartości odczytanych z mostu (<see cref="NativeBridge.Read"/>).</summary>
+/// <summary>Converts and releases values read by <see cref="NativeBridge.Read"/>.</summary>
 internal static class BridgeValues
 {
     /// <summary>
-    /// Ścisła konwersja: liczby całkowite są zawężane z kontrolą zakresu, double → float tylko dla wartości skończonych.
-    /// Niejawne zamiany string/bool/liczba są wyłączone.
+    /// Narrows integers with range checks and converts finite doubles to floats.
+    /// String, boolean and numeric types require their corresponding native value kinds.
     /// </summary>
     internal static T Convert<T>(object? value)
     {
@@ -38,7 +38,7 @@ internal static class BridgeValues
         throw new GothicApiContractException($"G2O returned {value.GetType().Name}; expected {typeof(T).Name}. Implicit string/bool/number coercion is disabled.");
     }
 
-    /// <summary>Zwalnia referencje Squirrel w odczytanej wartości (GameObject, także w tablicach).</summary>
+    /// <summary>Releases Squirrel references in a value or its nested arrays.</summary>
     internal static void Release(object? value)
     {
         if (value is GameObject instance) instance.Dispose();

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <G2OHome Condition="'$(G2OHome)' == ''">$(G2O_HOME)</G2OHome>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="GothicOnline.Server" HintPath="$(G2OHome)/modules/csharp/GothicOnline.Server.dll" Private="false" />
+    <None Update="gamemode.json;bootstrap.nut;scripts.xml" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="Cef/Panel.targets" Condition="Exists('Cef/Panel.targets')" />
+  <Target Name="CheckGothicOnlineSdk" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(G2OHome)' == '' or !Exists('$(G2OHome)/modules/csharp/GothicOnline.Server.dll')"
+           Text="Set G2OHome or G2O_HOME to an unpacked Gothic Online C# plugin package." />
+  </Target>
+  <Target Name="GenerateGothicOnlineProtocol" AfterTargets="Publish">
+    <Error Condition="!Exists('$(G2OHome)/tools/ProtocolGen/ProtocolGen.dll')"
+           Text="ProtocolGen is missing. Use the complete Gothic Online C# plugin package." />
+    <Exec Command="dotnet &quot;$(G2OHome)/tools/ProtocolGen/ProtocolGen.dll&quot; &quot;$(PublishDir)$(TargetFileName)&quot; &quot;$(PublishDir)protocol.g.nut&quot; $(G2OCefFlag)" />
+  </Target>
+</Project>

@@ -1,8 +1,8 @@
 namespace GothicOnline;
 
 /// <summary>
-/// Async na wątku gry: <see cref="Server.NextTick"/>, <see cref="Server.Delay"/>, <see cref="Server.Run"/> oraz kontekst
-/// synchronizacji, dzięki któremu kod po <c>await</c> wraca na wątek gry (w następnym ticku), a nie na pulę wątków.
+/// Runs <see cref="Server.NextTick"/>, <see cref="Server.Delay"/> and <see cref="Server.Run"/> work
+/// with a synchronization context that schedules captured continuations on the game thread.
 /// </summary>
 internal sealed class AsyncScheduler
 {
@@ -11,6 +11,7 @@ internal sealed class AsyncScheduler
     private readonly ServerSynchronizationContext context;
     private List<TaskCompletionSource>? nextTick;
     private readonly HashSet<TaskCompletionSource> pendingDelays = [];
+    private readonly object delayGate = new();
 
     internal AsyncScheduler(Server server)
     {
@@ -31,10 +32,17 @@ internal sealed class AsyncScheduler
         if (delay < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(delay));
         var completion = new TaskCompletionSource();
         ServerTimer timer = server.Timers.After(delay, () => completion.TrySetResult());
-        pendingDelays.Add(completion);
-        _ = completion.Task.ContinueWith(_ => pendingDelays.Remove(completion), TaskContinuationOptions.ExecuteSynchronously);
-        if (cancellationToken.CanBeCanceled)
-            cancellationToken.Register(() => { timer.Cancel(); completion.TrySetCanceled(cancellationToken); });
+        lock (delayGate) pendingDelays.Add(completion);
+        CancellationTokenRegistration registration = cancellationToken.Register(() =>
+        {
+            timer.Cancel();
+            completion.TrySetCanceled(cancellationToken);
+        });
+        _ = completion.Task.ContinueWith(_ =>
+        {
+            registration.Dispose();
+            lock (delayGate) pendingDelays.Remove(completion);
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
         return completion.Task;
     }
 
@@ -53,7 +61,7 @@ internal sealed class AsyncScheduler
             server.Queue.TryPost(_ => server.Log($"Async work failed: {task.Exception!.GetBaseException()}"), null);
     }
 
-    /// <summary>Na początku ticka: wznawia <c>await server.NextTick()</c> (kontynuacje działają od razu, na tym wątku).</summary>
+    /// <summary>Resumes <c>await server.NextTick()</c> at the start of the tick on the game thread.</summary>
     internal void CompleteNextTick()
     {
         if (nextTick is not { Count: > 0 } waiting) return;
@@ -62,20 +70,25 @@ internal sealed class AsyncScheduler
     }
 
     /// <summary>
-    /// Zatrzymanie trybu, krok 1: wątek gry przestaje używać naszego kontekstu, więc anulowane awaity są kolejkowane
-    /// (i odrzucane), zamiast wykonywać kod trybu w trakcie zamykania.
+    /// Restores the previous synchronization context during shutdown. Cancelled continuations
+    /// then enter the queue instead of running game-mode code during shutdown.
     /// </summary>
     internal void LeaveContext()
     {
         if (ReferenceEquals(SynchronizationContext.Current, context)) SynchronizationContext.SetSynchronizationContext(previousContext);
     }
 
-    /// <summary>Zatrzymanie trybu, krok 2: anuluje oczekujące NextTick i Delay.</summary>
+    /// <summary>Cancels pending NextTick and Delay tasks.</summary>
     internal void CancelPending()
     {
         foreach (var completion in nextTick ?? []) completion.TrySetCanceled();
         nextTick = null;
-        foreach (var completion in pendingDelays.ToArray()) completion.TrySetCanceled();
-        pendingDelays.Clear();
+        TaskCompletionSource[] delays;
+        lock (delayGate)
+        {
+            delays = [.. pendingDelays];
+            pendingDelays.Clear();
+        }
+        foreach (var completion in delays) completion.TrySetCanceled();
     }
 }

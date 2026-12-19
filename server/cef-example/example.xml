@@ -1,0 +1,9 @@
+<server>
+    <module src="CEF.dll" type="client" />
+    <resource zip="resources/CEF_HELLO.ZIP" />
+    <script src="protocol.g.nut" type="client" />
+    <script src="../cef/bridge.nut" type="client" />
+    <script src="client.nut" type="client" />
+    <module src="../../modules/g2o-csharp" type="server" />
+    <script src="bootstrap.nut" type="server" />
+</server>

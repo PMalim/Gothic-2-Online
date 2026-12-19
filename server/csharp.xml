@@ -1,0 +1,4 @@
+<server>
+    <module src="../modules/g2o-csharp" type="server" />
+    <script src="bootstrap.nut" type="server" />
+</server>

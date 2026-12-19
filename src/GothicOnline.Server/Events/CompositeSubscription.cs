@@ -2,7 +2,7 @@ using GothicOnline.Api;
 
 namespace GothicOnline;
 
-/// <summary>Jedna subskrypcja obejmująca kilka natywnych zdarzeń; częściowy błąd odpina już dodane handlery.</summary>
+/// <summary>One subscription spanning several native events. On a partial failure, it removes the handlers already added.</summary>
 internal sealed class CompositeSubscription : IDisposable
 {
     private readonly List<IDisposable> parts = [];

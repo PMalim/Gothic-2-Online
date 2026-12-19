@@ -1,12 +1,12 @@
 namespace GothicOnline;
 
 /// <summary>
-/// Filtr zdarzenia sprawdzany w module C++, zanim zdarzenie przejdzie do .NET: odrzucone emisje nic nie kosztują po stronie C#.
+/// The native module applies these filters before G2O events reach .NET.
 /// <list type="bullet">
-/// <item><see cref="For(Character[])"/> — tylko zdarzenia tych graczy/NPC (pierwszy argument zdarzenia G2O to ich id).</item>
-/// <item><see cref="Throttle(TimeSpan)"/> — najwyżej jedno zdarzenie na postać co podany czas (np. zmiany chunka, HP w walce).</item>
+/// <item><see cref="For(Character[])"/> matches the specified players and NPCs by the first native event argument.</item>
+/// <item><see cref="Throttle(TimeSpan)"/> limits delivery to one event per character per interval.</item>
 /// </list>
-/// Filtr po postaciach jest migawką id: gdy gracz się rozłączy, a G2O nada jego id komuś innemu, filtr przepuści nowego gracza.
+/// A character filter captures IDs. If G2O reuses an ID, the new character matches the filter.
 /// </summary>
 /// <example><code>server.Events.HealthChanged.Subscribe(OnBossHealth, filter: EventFilter.For(boss).AndThrottle(TimeSpan.FromMilliseconds(250)));</code></example>
 public sealed class EventFilter
@@ -30,7 +30,7 @@ public sealed class EventFilter
         foreach (var character in list) ArgumentNullException.ThrowIfNull(character, nameof(characters));
         return new EventFilter(list, null);
     }
-    /// <summary>Najwyżej jedno zdarzenie na postać (lub na zdarzenie bez postaci) co <paramref name="interval"/>; całe milisekundy.</summary>
+    /// <summary>Limits delivery to one event per character, or one global event, per interval in whole milliseconds.</summary>
     public static EventFilter Throttle(TimeSpan interval) => new(null, interval);
     public EventFilter AndThrottle(TimeSpan interval) => new(Characters, interval);
 

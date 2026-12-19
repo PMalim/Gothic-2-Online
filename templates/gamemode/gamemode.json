@@ -1,0 +1,9 @@
+{
+  "helpCommand": "help",
+  "commands": {
+    "HelpHeader": "Available commands:",
+    "HelpEntry": "{0}",
+    "UnknownHelp": "Unknown command /{0}."
+  },
+  "greeting": "Hello from C#!"
+}

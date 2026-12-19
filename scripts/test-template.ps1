@@ -1,0 +1,54 @@
+param(
+    [Parameter(Mandatory)][string]$Distribution,
+    [ValidateSet('Debug', 'Release')][string]$Configuration = 'Release'
+)
+
+$ErrorActionPreference = 'Stop'
+$package = (Resolve-Path -LiteralPath $Distribution).Path
+$projectRoot = Split-Path -Parent $PSScriptRoot
+$stage = Join-Path $projectRoot ("build/template-test-" + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $stage | Out-Null
+$hive = Join-Path $stage 'hive'
+
+function Invoke-Dotnet([string[]]$Arguments) {
+    & dotnet @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "dotnet exited with $LASTEXITCODE." }
+}
+
+Invoke-Dotnet @('new', 'install', (Join-Path $package 'templates/gamemode'), '--debug:custom-hive', $hive)
+foreach ($cef in $false, $true) {
+    $name = if ($cef) { 'TemplateCef' } else { 'TemplateBase' }
+    $project = Join-Path $stage $name
+    $arguments = @('new', 'g2o-gamemode', '-n', $name, '-o', $project, '--debug:custom-hive', $hive)
+    if ($cef) { $arguments += '--cef' }
+    Invoke-Dotnet $arguments
+    $published = Join-Path $stage "published/$name"
+    Invoke-Dotnet @('publish', "$project/$name.csproj", '-c', $Configuration, '-o', $published, "-p:G2OHome=$package")
+
+    foreach ($file in "$name.dll", 'gamemode.json', 'bootstrap.nut', 'scripts.xml', 'protocol.g.nut') {
+        if (!(Test-Path -LiteralPath (Join-Path $published $file))) { throw "$name is missing $file." }
+    }
+    $protocol = Get-Content -LiteralPath (Join-Path $published 'protocol.g.nut') -Raw
+    $bootstrap = Get-Content -LiteralPath (Join-Path $published 'bootstrap.nut') -Raw
+    $xmlFile = Join-Path $published 'scripts.xml'
+    $manifest = [xml](Get-Content -LiteralPath $xmlFile -Raw)
+    if (!$bootstrap.Contains("gamemodes/$name/$name.dll") -or !$bootstrap.Contains("$name.Gamemode")) {
+        throw "The generated bootstrap still points at the template name."
+    }
+    if ($cef) {
+        if ($protocol -notmatch 'CSharpCefClientMessage' -or $manifest.server.resource.zip -ne 'Cef/PANEL.ZIP') {
+            throw 'The CEF protocol or resource reference is missing.'
+        }
+        $panel = [IO.Compression.ZipFile]::OpenRead((Join-Path $published 'Cef/PANEL.ZIP'))
+        try {
+            foreach ($asset in 'PANEL.HTML', 'PANEL.JS', 'PANEL-TEXTS.JS', 'CSHARP-CEF.JS') {
+                if ($panel.Entries.FullName.Replace([char]92, [char]47) -cnotcontains "_WORK/DATA/WEB/$asset") {
+                    throw "The CEF resource is missing $asset."
+                }
+            }
+        } finally { $panel.Dispose() }
+    } elseif ($protocol -match 'CSharpCefClientMessage' -or $manifest.server.resource) {
+        throw 'The standard project includes opt-in CEF files.'
+    }
+}
+Write-Host "PASS: published both dotnet new variants, including generated client protocol and CEF assets. Stage: $stage"

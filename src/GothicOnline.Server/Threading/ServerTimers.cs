@@ -1,8 +1,8 @@
 namespace GothicOnline;
 
 /// <summary>
-/// Timery zarządzane przez SDK, napędzane zegarem ticków serwera (bez wywołań natywnych na tick).
-/// Callbacki wykonują się na wątku gry; dokładność jest równa okresowi ticka G2O.
+/// SDK timers run on the server clock.
+/// Callbacks run on the game thread with the resolution of a G2O tick.
 /// </summary>
 public sealed class ServerTimers
 {
@@ -11,21 +11,21 @@ public sealed class ServerTimers
     private long order;
     internal ServerTimers(Server server) => this.server = server;
 
-    /// <summary>Wywołuje callback raz, po upływie delay (0 = w najbliższym ticku).</summary>
+    /// <summary>Invokes a callback once after the delay. A zero delay runs on the next tick.</summary>
     public ServerTimer After(TimeSpan delay, Action callback)
     {
         if (delay < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(delay), "Expected a non-negative delay.");
         return Schedule(delay, null, callback);
     }
 
-    /// <summary>Wywołuje callback co interval, pierwszy raz po upływie interval. Zatrzymaj przez Dispose/Cancel.</summary>
+    /// <summary>Invokes a callback at the given interval, starting after one interval. Cancel or dispose the handle to stop it.</summary>
     public ServerTimer Every(TimeSpan interval, Action callback)
     {
         if (interval <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(interval), "Expected a positive interval.");
         return Schedule(interval, interval, callback);
     }
 
-    /// <summary>Liczba aktywnych timerów.</summary>
+    /// <summary>Number of active timers.</summary>
     public int Count { get { server.CheckThread(); return queue.UnorderedItems.Count(item => item.Element.IsActive); } }
 
     private ServerTimer Schedule(TimeSpan delay, TimeSpan? interval, Action callback)

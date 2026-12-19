@@ -2,7 +2,7 @@ using GothicOnline.Api;
 
 namespace GothicOnline;
 
-/// <summary>Sloty ekwipunku G2O; wartości null oznaczają pusty slot.</summary>
+/// <summary>G2O equipment slots. Null means the slot is empty.</summary>
 public sealed class Equipment
 {
     private readonly Character owner;
@@ -17,7 +17,7 @@ public sealed class Equipment
     public ItemInstance? Amulet => Native.GetPlayerAmulet(Entity);
     public ItemInstance? Belt => Native.GetPlayerBelt(Entity);
     public ItemInstance? GetRing(Hand hand) => Native.GetPlayerRing(Entity, hand);
-    /// <summary>Runa/zwój w slocie czaru 0–6.</summary>
+    /// <summary>Rune or scroll in spell slot 0 through 6.</summary>
     public ItemInstance? GetSpell(int slot)
     {
         Validate.Range(slot, 0, 6);

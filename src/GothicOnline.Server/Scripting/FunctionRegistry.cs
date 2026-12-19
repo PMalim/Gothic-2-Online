@@ -1,12 +1,12 @@
 namespace GothicOnline;
 
 /// <summary>
-/// Funkcje C# widoczne w Squirrel (ScriptFunction, timery, handlery .nut) oraz <c>csharpCall</c> (token 0).
-/// Squirrel trzyma token i licznik referencji; wynik wywołania żyje do <see cref="FreeResult"/>, wołanego przez moduł natywny.
+/// C# callbacks exposed to Squirrel, including timers, event handlers and <c>csharpCall</c>.
+/// Squirrel retains callback tokens, and the native module frees results through <see cref="FreeResult"/>.
 /// </summary>
 internal sealed unsafe class FunctionRegistry(Server server, NativeBridge bridge)
 {
-    /// <summary>Token zarezerwowany dla <c>csharpCall(nazwa, ...)</c> → <see cref="ScriptExportService"/>.</summary>
+    /// <summary>Token 0 dispatches named <c>csharpCall</c> exports through <see cref="ScriptExportService"/>.</summary>
     private const long ExportsToken = 0;
 
     private sealed class Entry(CallbackValue callback)
@@ -38,7 +38,7 @@ internal sealed unsafe class FunctionRegistry(Server server, NativeBridge bridge
         return 0;
     }
 
-    /// <summary>Wywołanie funkcji z Squirrel. Status -1 = błąd; wtedy wynik jest tekstem błędu dla Squirrel.</summary>
+    /// <summary>Calls a C# function from Squirrel. Status -1 indicates an error with a message for Squirrel.</summary>
     internal int Invoke(long token, NativeValue* input, int count, NativeValue** result)
     {
         server.CheckThread();

@@ -1,8 +1,9 @@
+using System.Buffers;
 using System.Collections;
 
 namespace GothicOnline;
 
-/// <summary>NPC znane SDK przez Create, Find lub zdarzenia natywne.</summary>
+/// <summary>NPCs tracked through creation, lookup or native events.</summary>
 public sealed class NpcCollection : IReadOnlyCollection<Npc>
 {
     private readonly Server server;
@@ -46,7 +47,7 @@ public sealed class NpcCollection : IReadOnlyCollection<Npc>
         return Attach(id.Value);
     }
     public Npc Get(NpcId id) => Find(id) ?? throw new KeyNotFoundException($"NPC {id} does not exist.");
-    /// <summary>Unikalny typ G2O przypisany klasie akcji (porównuj z NpcActionDispatched/Completed i Actions.IsQueued).</summary>
+    /// <summary>The G2O action type used by NPC action events and queue checks.</summary>
     public Api.NpcActionType ActionTypeOf(Api.NpcAction action)
     {
         server.CheckThread();
@@ -60,9 +61,8 @@ public sealed class NpcCollection : IReadOnlyCollection<Npc>
         Api.ApiBindingIds.GetPlayerMaxHealth,
     ];
     /// <summary>
-    /// Stan NPC do pętli AI: 7 odczytów na NPC (śmierć, host, pozycja, kolejka akcji, tryb broni, zdrowie) wykonuje
-    /// moduł natywny w jednym przejściu przez most. Bez argumentu — wszystkie NPC znane SDK.
-    /// Pomiar (100 NPC, mock): ~95 µs zamiast ~330 µs przy osobnych wywołaniach.
+    /// Reads death, host, position, queue length, weapon mode and health for each NPC in one bridge call.
+    /// Omitting the argument includes every NPC tracked by the SDK.
     /// </summary>
     public IReadOnlyList<NpcState> Snapshot(IEnumerable<Npc>? npcs = null)
     {
@@ -74,6 +74,7 @@ public sealed class NpcCollection : IReadOnlyCollection<Npc>
             npc.EnsureUsable(server);
         }
         if (list.Length == 0) return [];
+        if (server.Bridge.SupportsBufferedSnapshots) return SnapshotBuffered(list);
         var runtime = server.Api.Runtime;
         object?[] raw = runtime.Batch(StateColumns, Array.ConvertAll(list, npc => npc.NativeId));
         try
@@ -93,6 +94,27 @@ public sealed class NpcCollection : IReadOnlyCollection<Npc>
             return states;
         }
         finally { Api.ApiRuntime.Release(raw); }
+    }
+
+    private NpcState[] SnapshotBuffered(Npc[] npcs)
+    {
+        NativeSnapshotRow[] buffer = ArrayPool<NativeSnapshotRow>.Shared.Rent(npcs.Length);
+        try
+        {
+            Span<NativeSnapshotRow> rows = buffer.AsSpan(0, npcs.Length);
+            for (int i = 0; i < rows.Length; i++) rows[i].EntityId = npcs[i].NativeId;
+            server.Bridge.ReadSnapshot(SnapshotKind.Npcs, StateColumns, rows);
+            var states = new NpcState[npcs.Length];
+            for (int i = 0; i < states.Length; i++)
+            {
+                ref readonly NativeSnapshotRow row = ref rows[i];
+                Player? host = row.Host == -1 ? null : server.Players.Attach(new PlayerId(row.Host).Value);
+                states[i] = new NpcState(npcs[i], row.Exists, row.IsDead, host, row.Position, row.PendingActions,
+                    server.Api.Runtime.DecodeEnum<WeaponMode>(row.ModeOrVirtualWorld), row.Health, row.MaxHealth);
+            }
+            return states;
+        }
+        finally { ArrayPool<NativeSnapshotRow>.Shared.Return(buffer); }
     }
     public int Count { get { server.CheckThread(); return npcs.Count; } }
     public IEnumerator<Npc> GetEnumerator() { server.CheckThread(); return ((IEnumerable<Npc>)npcs.Values.ToArray()).GetEnumerator(); }

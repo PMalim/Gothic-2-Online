@@ -3,14 +3,14 @@ using System.Runtime.CompilerServices;
 
 namespace GothicOnline;
 
-/// <summary>Kąt na osi Y, w stopniach, normalizowany do [0, 360).</summary>
+/// <summary>Yaw in degrees, normalized to the range [0, 360).</summary>
 public readonly record struct Angle
 {
     public float Degrees { get; }
     public Angle(float degrees) { Validate.Finite(degrees); Degrees = (degrees % 360 + 360) % 360; }
 }
 
-/// <summary>Nieujemna odległość. Gothic używa centymetrów; konwersja z metrów jest jawna.</summary>
+/// <summary>Nonnegative distance in Gothic centimeters. Convert explicitly from meters when needed.</summary>
 public readonly record struct Distance : IComparable<Distance>
 {
     public float Centimeters { get; }
@@ -28,7 +28,7 @@ public readonly record struct Distance : IComparable<Distance>
     public static bool operator >=(Distance a, Distance b) => a.CompareTo(b) >= 0;
 }
 
-/// <summary>Czas świata gry z dokładnością do minuty.</summary>
+/// <summary>Time of day in the game world, to the nearest minute.</summary>
 public readonly record struct GameTime
 {
     public int Hour { get; }
@@ -37,7 +37,7 @@ public readonly record struct GameTime
     public override string ToString() => $"{Hour:D2}:{Minute:D2}";
 }
 
-/// <summary>Kolor RGB. Składowe byte mają zakres 0–255.</summary>
+/// <summary>RGB color with components from 0 through 255.</summary>
 public readonly record struct ColorRgb(byte R, byte G, byte B)
 {
     public static ColorRgb White => new(255, 255, 255);
@@ -50,7 +50,7 @@ public readonly record struct ColorRgb(byte R, byte G, byte B)
     }
 }
 
-/// <summary>Procent umiejętności broni, od 0 do 100.</summary>
+/// <summary>Weapon proficiency from 0 to 100 percent.</summary>
 public readonly record struct Proficiency
 {
     public int Percent { get; }

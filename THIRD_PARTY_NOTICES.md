@@ -1,21 +1,36 @@
-# Zależności
+# Third-party notices
 
-## Gothic Online sqapi / Squirrel / Sqrat
+The native module uses the [Gothic Online sqapi](https://gitlab.com/gothic-online/dependencies/sqapi) at revision `cfcb0c276d391feec1e0e315baa539764ca0f814`. The CMake build fetches this dependency and its Squirrel and Sqrat submodules. The source checkout of each dependency contains its original notices.
 
-Kod i nagłówki są pobierane przez CMake z oficjalnego repozytorium:
-https://gitlab.com/gothic-online/dependencies/sqapi
+## Sqrat
 
-Przypięta rewizja: `cfcb0c276d391feec1e0e315baa539764ca0f814`.
-Zachowaj oryginalne informacje licencyjne w pobranych źródłach i przy ich redystrybucji. Squirrel zawiera licencję MIT autorstwa Alberto Demichelisa. Sqrat / SqModule zawiera informacje licencyjne i prawa Brandona Jonesa, a fork G2O może zawierać dodatkowe informacje o autorach.
+Copyright (c) 2009 Brandon Jones
 
-## .NET nethost
+This software is provided 'as-is', without any express or implied
+warranty. In no event will the authors be held liable for any damages
+arising from the use of this software.
 
-Pakiet wynikowy zawiera `nethost.dll` z zainstalowanego pakietu hosta .NET SDK. .NET Runtime jest udostępniany przez .NET Foundation na licencji MIT:
-https://github.com/dotnet/runtime/blob/main/LICENSE.TXT
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
 
-Copyright (c) .NET Foundation and Contributors
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
 
-All rights reserved.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any source
+   distribution.
+
+## Squirrel and .NET nethost
+
+Squirrel copyright (c) 2003-2022 Alberto Demichelis.
+
+.NET nethost copyright (c) .NET Foundation and Contributors. All rights reserved.
+The [MIT license for .NET](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT) covers the nethost library shipped in the runtime package.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,7 +49,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-## Materiały porównawcze
-
-NoNut i PyG2O posłużyły do poznania sposobu integracji. Ich kod nie jest kopiowany do źródeł tego modułu. Lokalne kopie materiałów znajdujące się w `.reference` nie stanowią części pakietu wynikowego.

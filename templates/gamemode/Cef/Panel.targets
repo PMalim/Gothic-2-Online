@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <G2OCefFlag>--cef</G2OCefFlag>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="Cef/client.nut" CopyToPublishDirectory="PreserveNewest" />
+    <PanelAsset Include="Cef/web/*;$(G2OHome)/scripts/cef/CSHARP-CEF.JS" />
+  </ItemGroup>
+  <Target Name="PackGothicOnlinePanel" AfterTargets="Publish">
+    <PropertyGroup>
+      <PanelStage>$(IntermediateOutputPath)g2o-panel/</PanelStage>
+    </PropertyGroup>
+    <MakeDir Directories="$(PanelStage)_WORK/DATA/WEB;$(PublishDir)Cef" />
+    <Copy SourceFiles="@(PanelAsset)" DestinationFolder="$(PanelStage)_WORK/DATA/WEB" />
+    <Copy SourceFiles="$(G2OHome)/scripts/cef/bridge.nut" DestinationFolder="$(PublishDir)Cef" />
+    <ZipDirectory SourceDirectory="$(PanelStage)" DestinationFile="$(PublishDir)Cef/PANEL.ZIP" Overwrite="true" />
+  </Target>
+</Project>

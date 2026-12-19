@@ -5,8 +5,8 @@ using GothicOnline.Scripting;
 namespace GothicOnline;
 
 /// <summary>
-/// Wywołania modułu natywnego (g2o-csharp): operacje na Squirrel, odczyt wyników, referencje obiektów,
-/// handlery zdarzeń G2O i log. Tylko wątek gry — poza <see cref="Release"/>, które z innych wątków kolejkuje zwolnienie.
+/// Calls the native module for Squirrel operations, object references, G2O events and logging.
+/// Calls run on the game thread. <see cref="Release"/> can queue releases from other threads.
 /// </summary>
 internal sealed unsafe class NativeBridge(Server server, NativeApi api)
 {
@@ -14,8 +14,42 @@ internal sealed unsafe class NativeBridge(Server server, NativeApi api)
     private readonly object releaseLock = new();
     private bool closed;
 
-    /// <summary>Bufory argumentów wielokrotnego użytku (<see cref="ValueBuffer.Rent"/>).</summary>
+    /// <summary>Reusable argument buffers for <see cref="ValueBuffer.Rent"/>.</summary>
     internal Stack<ValueBuffer> BufferPool { get; } = new();
+    internal bool SupportsBufferedSnapshots => api.Version >= 5;
+
+    internal WorldName[] ReadSnapshot(SnapshotKind kind, ReadOnlySpan<int> columns, Span<NativeSnapshotRow> rows)
+    {
+        server.CheckThread();
+        DrainReleases();
+        NativeValue result = default;
+        try
+        {
+            fixed (int* columnData = columns)
+            fixed (NativeSnapshotRow* rowData = rows)
+            {
+                // These blobs are borrowed for this call. The native module fills rowData in place.
+                NativeValue* args = stackalloc NativeValue[2];
+                args[0] = new() { Kind = ValueKind.Blob, Length = checked(columns.Length * sizeof(int)), Data = columnData };
+                args[1] = new() { Kind = ValueKind.Blob, Length = checked(rows.Length * sizeof(NativeSnapshotRow)), Data = rowData };
+                if (api.Invoke(Operation.Snapshot, (long)kind, null, args, 2, &result) != 0)
+                    throw new GothicApiException(result.Kind == ValueKind.String ? ReadText(result) : "Native snapshot failed.");
+            }
+            if (result.Kind != ValueKind.Array || result.Length < 0 || result.Length > rows.Length)
+                throw new GothicApiContractException("Native snapshot returned an invalid world table.");
+            if (result.Length == 0) return [];
+            var worlds = new WorldName[result.Length];
+            var values = (NativeValue*)result.Data;
+            for (int i = 0; i < worlds.Length; i++)
+            {
+                if (values[i].Kind != ValueKind.String)
+                    throw new GothicApiContractException("Native snapshot returned an invalid world name.");
+                worlds[i] = new WorldName(ReadText(values[i]));
+            }
+            return worlds;
+        }
+        finally { api.FreeValue(&result); }
+    }
 
     internal object? Invoke(Operation operation, long target, string? name, object?[] arguments)
     {
@@ -33,7 +67,7 @@ internal sealed unsafe class NativeBridge(Server server, NativeApi api)
         finally { api.FreeValue(&result); }
     }
 
-    /// <summary>Wartość natywna → long, double, bool, string, byte[], object?[] albo <see cref="GameObject"/> (z własną referencją).</summary>
+    /// <summary>Converts a native value to a managed value or a <see cref="GameObject"/> that owns its reference.</summary>
     internal object? Read(NativeValue value)
     {
         switch (value.Kind)
@@ -68,7 +102,7 @@ internal sealed unsafe class NativeBridge(Server server, NativeApi api)
         api.Log(buffer.Text(message));
     }
 
-    /// <summary>Rejestruje handler G2O, który przekazuje zdarzenie do C# z danym tokenem; opcjonalnie z filtrem w C++.</summary>
+    /// <summary>Registers a G2O event handler for the given token, with optional native filtering.</summary>
     internal void Subscribe(string eventName, long token, int priority, int shape, long[]? filterIds, int throttleMs)
     {
         using (var buffer = ValueBuffer.Rent(server))
@@ -86,7 +120,7 @@ internal sealed unsafe class NativeBridge(Server server, NativeApi api)
 
     internal bool Unsubscribe(long token) => api.Unsubscribe(token) == 0;
 
-    /// <summary>Zwalnia referencję Squirrel. Z innego wątku (np. finalizator) — przy najbliższym wywołaniu na wątku gry.</summary>
+    /// <summary>Releases a Squirrel reference on the game thread or queues it from a background thread.</summary>
     internal void Release(long handle)
     {
         lock (releaseLock)
@@ -102,7 +136,7 @@ internal sealed unsafe class NativeBridge(Server server, NativeApi api)
         while (releases.TryDequeue(out long handle)) api.Reference(handle, -1);
     }
 
-    /// <summary>Koniec sesji: zwalnia zaległe referencje i bufory; kolejne zwolnienia są ignorowane.</summary>
+    /// <summary>Frees pending references and buffers at the end of the session.</summary>
     internal void Close()
     {
         lock (releaseLock)

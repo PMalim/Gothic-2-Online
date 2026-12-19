@@ -7,7 +7,32 @@ namespace GothicOnline;
 
 internal enum ValueKind { Null, Bool, Integer, Float, String, Array, Table, Object, Blob, Function }
 
-internal enum Operation { Call, Get, Set, Constant, Binding, Identity, CallValue, Compile, BlobBytes, GetClass, Entries, TypeInfo, Batch }
+internal enum Operation { Call, Get, Set, Constant, Binding, Identity, CallValue, Compile, BlobBytes, GetClass, Entries, TypeInfo, Batch, Snapshot, HasFunction }
+
+internal enum SnapshotKind { Characters, Npcs }
+
+[Flags]
+internal enum SnapshotFlags { HasPosition = 1, HasHealth = 2, Spawned = 4, Dead = 8 }
+
+// Keep this layout in sync with SnapshotRow in native/bridge.h.
+[StructLayout(LayoutKind.Sequential, Size = 44)]
+internal struct NativeSnapshotRow
+{
+    internal int EntityId;
+    internal SnapshotFlags Flags;
+    internal int Health;
+    internal int MaxHealth;
+    internal int ModeOrVirtualWorld;
+    internal int Host;
+    internal int PendingActions;
+    internal int WorldIndex;
+    internal float X, Y, Z;
+
+    internal bool Exists => (Flags & (SnapshotFlags.HasPosition | SnapshotFlags.HasHealth)) == (SnapshotFlags.HasPosition | SnapshotFlags.HasHealth);
+    internal bool IsDead => (Flags & SnapshotFlags.Dead) != 0;
+    internal bool IsSpawned => (Flags & SnapshotFlags.Spawned) != 0;
+    internal Position Position => (Flags & SnapshotFlags.HasPosition) != 0 ? new Position(X, Y, Z) : default;
+}
 
 [StructLayout(LayoutKind.Explicit, Size = 32)]
 internal unsafe struct NativeValue

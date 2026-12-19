@@ -3,7 +3,7 @@ using GothicOnline.Scripting;
 
 namespace GothicOnline;
 
-/// <summary>Połączenie rzeczywistego gracza. Id może zostać ponownie użyte po jego rozłączeniu.</summary>
+/// <summary>A connected player. G2O can reuse the ID after disconnection.</summary>
 public sealed class Player : Character
 {
     public PlayerId Id { get; }
@@ -15,20 +15,20 @@ public sealed class Player : Character
         Write("sendMessageToPlayer", color.R, color.G, color.B, message);
     }
 
-    /// <summary>Ping w milisekundach.</summary>
+    /// <summary>Network latency in milliseconds.</summary>
     public TimeSpan Ping => TimeSpan.FromMilliseconds(Exists(Native.GetPlayerPing(Id)));
     public string IpAddress => Native.GetPlayerIP(Id);
     public string MacAddress => Native.GetPlayerMacAddr(Id);
     public string Serial => Native.GetPlayerSerial(Id);
-    /// <summary>Unikalny identyfikator sprzętu klienta.</summary>
+    /// <summary>Unique client hardware identifier.</summary>
     public string Uid => Native.GetPlayerUID(Id);
-    /// <summary>Rozłącza gracza. Obiekt traci ważność po zdarzeniu rozłączenia.</summary>
+    /// <summary>Disconnects the player. The wrapper becomes invalid after the disconnect event.</summary>
     public void Kick(string reason = "")
     {
         ArgumentNullException.ThrowIfNull(reason);
         Native.Kick(Id, reason);
     }
-    /// <summary>Banuje gracza. duration null oznacza ban permanentny; inaczej pełne minuty, co najmniej 1.</summary>
+    /// <summary>Bans the player for a whole number of minutes, with a minimum of one. Use null for a permanent ban.</summary>
     public void Ban(TimeSpan? duration, string reason = "")
     {
         ArgumentNullException.ThrowIfNull(reason);
@@ -41,21 +41,21 @@ public sealed class Player : Character
         }
         Native.Ban(Id, minutes, reason);
     }
-    /// <summary>Wiadomość na czacie tego gracza, wyświetlana jako wypowiedź sender.</summary>
+    /// <summary>Sends a chat message to this player under the sender's name.</summary>
     public void SendPlayerMessage(Player sender, ColorRgb color, string message)
     {
         ArgumentNullException.ThrowIfNull(sender); ArgumentNullException.ThrowIfNull(message);
         sender.EnsureUsable(Owner);
         Native.SendPlayerMessageToPlayer(sender.Id, Id, color.R, color.G, color.B, message);
     }
-    /// <summary>Wysyła pakiet do klienta tego gracza (zdarzenie onPacket po stronie klienta).</summary>
+    /// <summary>Sends a packet to this player's client, where it raises <c>onPacket</c>.</summary>
     public void Send(Packet packet, PacketReliability reliability = PacketReliability.ReliableOrdered)
     {
         ArgumentNullException.ThrowIfNull(packet);
         EnsureUsable();
         packet.Send(Id, reliability);
     }
-    /// <summary>Wysyła pakiet do wszystkich graczy, którym streamowany jest ten gracz.</summary>
+    /// <summary>Sends a packet to players who can see this player through streaming.</summary>
     public void SendToStreamed(Packet packet, PacketReliability reliability = PacketReliability.ReliableOrdered)
     {
         ArgumentNullException.ThrowIfNull(packet);

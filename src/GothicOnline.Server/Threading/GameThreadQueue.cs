@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 
 namespace GothicOnline;
 
-/// <summary>Praca zlecona na wątek gry (<see cref="Server.Post"/>, kontekst synchronizacji); wykonywana na początku ticka.</summary>
+/// <summary>Work queued through <see cref="Server.Post"/> or captured continuations. It runs at the start of a tick.</summary>
 internal sealed class GameThreadQueue(Server server)
 {
     private const int MaxPerTick = 1000;
@@ -12,7 +12,7 @@ internal sealed class GameThreadQueue(Server server)
 
     internal int Count => posted.Count;
 
-    /// <summary>Z dowolnego wątku; po zatrzymaniu trybu zgłasza ObjectDisposedException.</summary>
+    /// <summary>Accepts work from any thread and throws ObjectDisposedException after shutdown.</summary>
     internal void Post(Action<Server> action)
     {
         lock (gate)
@@ -22,7 +22,7 @@ internal sealed class GameThreadQueue(Server server)
         }
     }
 
-    /// <summary>Z kontekstu synchronizacji (kontynuacje await); po zatrzymaniu trybu ciche odrzucenie.</summary>
+    /// <summary>Queues an async continuation while the game mode is running.</summary>
     internal void TryPost(SendOrPostCallback callback, object? state)
     {
         lock (gate)

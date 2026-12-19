@@ -2,7 +2,7 @@ using GothicOnline.Api;
 
 namespace GothicOnline;
 
-/// <summary>Uchwyt przedmiotu na ziemi. Każda operacja sprawdza, czy przedmiot nadal istnieje (mógł zostać podniesiony).</summary>
+/// <summary>A handle to an item on the ground. Each operation checks whether it is still there.</summary>
 public sealed class GroundItem
 {
     private readonly Server server;
@@ -17,7 +17,7 @@ public sealed class GroundItem
         return read(item);
     }
     private void With(Action<ItemGround> write) => With<bool>(item => { write(item); return true; });
-    /// <summary>Czy przedmiot nadal leży w świecie.</summary>
+    /// <summary>Whether the item is still on the ground.</summary>
     public bool Exists
     {
         get
@@ -48,7 +48,7 @@ public sealed class GroundItem
             With(item => item.SetRotation(value.X, value.Y, value.Z));
         }
     }
-    /// <summary>Usuwa przedmiot ze świata. Kolejne operacje na tym uchwycie zgłaszają ObjectDisposedException.</summary>
+    /// <summary>Removes the item from the world. The handle is disposed after removal.</summary>
     public void Destroy()
     {
         server.CheckThread();
@@ -59,7 +59,7 @@ public sealed class GroundItem
     public override string ToString() => $"GroundItem({Id.Value})";
 }
 
-/// <summary>Migawka przedmiotu leżącego na ziemi.</summary>
+/// <summary>A snapshot of an item on the ground.</summary>
 public sealed record GroundItemInfo(GroundItemId Id, ItemInstance Instance, int Amount, Position Position, EulerAngles Rotation,
     WorldName World, VirtualWorldId VirtualWorld, bool PhysicsEnabled)
 {

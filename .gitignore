@@ -1,10 +1,6 @@
-.reference/
-build/
-dist/
-runtime/
+/build/
+/dist/
 **/bin/
 **/obj/
 .vs/
 *.user
-dist-linux/
-docker/nuget-offline/

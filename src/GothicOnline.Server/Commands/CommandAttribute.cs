@@ -1,15 +1,11 @@
-using System.Globalization;
-using System.Reflection;
-using System.Text;
-
 namespace GothicOnline.Commands;
 
 /// <summary>
-/// Metoda komendy czatu. Pierwszy parametr to <see cref="Player"/> wywołujący; kolejne są parsowane z tekstu:
-/// string, int, long, float, double, bool, enum, Player (id lub nick), ItemInstance, NpcInstance, AnimationName,
-/// WorldName, TimeSpan (np. 30s, 5m, 2h, 1d). Parametry z wartością domyślną lub typu nullable są opcjonalne.
-/// Ostatni parametr string z <see cref="RestAttribute"/> przyjmuje resztę linii. Metoda może zwrócić
-/// void, string (wiadomość dla gracza) albo Task (praca asynchroniczna przez Server.Run).
+/// Marks a chat command. Its first parameter is the calling <see cref="Player"/>. The parser supports
+/// string, int, long, float, double, bool, enums, Player (ID or name), ItemInstance, NpcInstance, AnimationName,
+/// WorldName and TimeSpan (such as 30s or 5m). Parameters with defaults and nullable parameters are optional.
+/// The last string parameter can use <see cref="RestAttribute"/> to capture the rest of the line.
+/// Return void, a reply string or a Task for asynchronous work.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
 public sealed class CommandAttribute(string name) : Attribute
@@ -17,10 +13,6 @@ public sealed class CommandAttribute(string name) : Attribute
     public string Name { get; } = name;
     public string? Description { get; init; }
     public string[] Aliases { get; init; } = [];
-    /// <summary>Wymagane uprawnienie, sprawdzane przez <see cref="CommandService.Permissions"/>.</summary>
+    /// <summary>The required permission, checked by <see cref="CommandService.Permissions"/>.</summary>
     public string? Permission { get; init; }
 }
-
-/// <summary>Ostatni parametr string otrzymuje całą resztę linii komendy (np. treść wiadomości).</summary>
-[AttributeUsage(AttributeTargets.Parameter)]
-public sealed class RestAttribute : Attribute;

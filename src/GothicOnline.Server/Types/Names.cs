@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace GothicOnline;
 
-/// <summary>Nazwa instancji przedmiotu z Gothic.dat, np. ITMW_SCHWERT1.</summary>
+/// <summary>Item instance name from Gothic.dat, such as ITMW_SCHWERT1.</summary>
 public readonly record struct ItemInstance
 {
     private readonly string? value;
@@ -12,7 +12,7 @@ public readonly record struct ItemInstance
     public override string ToString() => Value;
 }
 
-/// <summary>Nazwa instancji postaci z Gothic.dat, np. PC_HERO lub WOLF.</summary>
+/// <summary>Character instance name from Gothic.dat, such as PC_HERO or WOLF.</summary>
 public readonly record struct NpcInstance
 {
     private readonly string? value;

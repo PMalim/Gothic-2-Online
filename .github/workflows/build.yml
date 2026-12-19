@@ -1,0 +1,54 @@
+name: Build and verify the SDK
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            platform: windows
+            archive: dist/gothic-online-csharp-windows-x64.zip
+          - os: ubuntu-24.04
+            platform: linux
+            archive: dist/gothic-online-csharp-linux-x64.tar.gz
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Build and test Windows x64
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: ./scripts/build.ps1 -Architecture x64
+      - name: Enable the .NET dump integration tests
+        if: matrix.platform == 'linux'
+        run: |
+          runtime=$(dotnet --list-runtimes | sed -nE 's#^Microsoft\.NETCore\.App (10\.[^ ]+) \[(.*)\]$#\2/\1#p' | sort -V | tail -1)
+          test -x "$runtime/createdump"
+          sudo setcap cap_sys_ptrace=ep "$runtime/createdump"
+      - name: Build and test Linux x64
+        if: matrix.platform == 'linux'
+        run: bash scripts/build-linux.sh
+      - name: Test the type contracts and template on Linux
+        if: matrix.platform == 'linux'
+        shell: pwsh
+        run: |
+          ./scripts/test-type-safety.ps1
+          ./scripts/test-template.ps1 -Distribution dist/linux-x64
+      - name: Test the browser bridge
+        run: node --test tests/cef-client.test.cjs
+      - name: Smoke-test the official G2O server
+        shell: pwsh
+        run: ./scripts/test-g2o-release.ps1 -Distribution dist/${{ matrix.platform }}-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gothic-online-csharp-${{ matrix.platform }}-x64
+          path: ${{ matrix.archive }}

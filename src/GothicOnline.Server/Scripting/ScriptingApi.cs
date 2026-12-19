@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace GothicOnline.Scripting;
 
-/// <summary>Jawnie dynamiczny dostęp do niestandardowych modułów i skryptów. Nie zastępuje typowanego API gry.</summary>
+/// <summary>Dynamic access to Squirrel functions and custom modules.</summary>
 [EditorBrowsable(EditorBrowsableState.Advanced)]
 public sealed class ScriptingApi
 {

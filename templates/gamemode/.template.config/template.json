@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "identity": "GothicOnline.CSharp.Gamemode",
+  "name": "Gothic Online C# game mode",
+  "shortName": "g2o-gamemode",
+  "sourceName": "GothicGamemode",
+  "preferNameDirectory": true,
+  "symbols": {
+    "cef": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Include a CEF panel and request handler."
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(!cef)",
+          "exclude": ["Cef/**", "scripts.cef.xml"],
+          "rename": { "scripts.base.xml": "scripts.xml" }
+        },
+        {
+          "condition": "(cef)",
+          "exclude": ["scripts.base.xml"],
+          "rename": { "scripts.cef.xml": "scripts.xml" }
+        }
+      ]
+    }
+  ]
+}

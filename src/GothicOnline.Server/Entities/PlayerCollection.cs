@@ -2,7 +2,7 @@ using System.Collections;
 
 namespace GothicOnline;
 
-/// <summary>Aktualnie poĹ‚Ä…czeni gracze. Enumeracja tworzy migawkÄ™; PlayerId nie moĹĽe byÄ‡ zastÄ…pione NpcId.</summary>
+/// <summary>Connected players. Enumeration returns a snapshot keyed by player identity.</summary>
 public sealed class PlayerCollection : IReadOnlyCollection<Player>
 {
     private readonly Server server;

@@ -1,6 +1,6 @@
 namespace GothicOnline;
 
-/// <summary>Zegar sesji oparty na liczniku G2O, z obsługą przepełnienia licznika 32-bitowego.</summary>
+/// <summary>Server session clock based on G2O's 32-bit tick counter, including counter wraparound.</summary>
 public sealed class ServerClock
 {
     private readonly Server server;
@@ -8,7 +8,7 @@ public sealed class ServerClock
     private TimeSpan elapsed;
     public TimeSpan Elapsed { get { server.CheckThread(); return elapsed; } }
     public TimeSpan Delta { get; private set; }
-    /// <summary>Numer ticka (klatki serwera) od startu sesji.</summary>
+    /// <summary>Tick number since the start of the server session.</summary>
     internal long Frame { get; private set; }
     internal ServerClock(Server server)
     {

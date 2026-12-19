@@ -5,7 +5,7 @@ using GothicOnline.Scripting;
 
 namespace GothicOnline;
 
-/// <summary>Rejestr metod [ScriptExport] dla <c>csharpCall</c>. Rejestracja: <c>server.Exports.Register(this)</c>.</summary>
+/// <summary>Registers attributed C# methods for <c>csharpCall</c>. Call <c>server.Exports.Register(this)</c>.</summary>
 public sealed class ScriptExportService
 {
     private readonly Server server;

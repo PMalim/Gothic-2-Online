@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- The plugin loads one shared SDK assembly for all game modes. -->
+    <ProjectReference Include="../../src/GothicOnline.Server/GothicOnline.Server.csproj" Private="false" />
+    <None Update="HelloGothic.messages.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

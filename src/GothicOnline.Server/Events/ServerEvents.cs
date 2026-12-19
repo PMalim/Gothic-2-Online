@@ -3,7 +3,7 @@ using GothicOnline.Scripting;
 
 namespace GothicOnline;
 
-/// <summary>Typowane zdarzenia serwera G2O 0.3.9. Subskrypcje wykonują się synchronicznie na wątku gry.</summary>
+/// <summary>Typed G2O 0.3.9 server events. Subscribers run synchronously on the game thread.</summary>
 public sealed class ServerEvents
 {
     public ServerEvent Initialized { get; }
@@ -56,7 +56,7 @@ public sealed class ServerEvents
     public ServerEvent<StatChangedEvent> ManaChanged { get; private set; } = null!;
     public ServerEvent<StatChangedEvent> MaxManaChanged { get; private set; } = null!;
     public ServerEvent<WeaponModeChangedEvent> WeaponModeChanged { get; private set; } = null!;
-    /// <summary>Wszystkie zmiany ekwipunku (10 natywnych zdarzeń onPlayerEquip*).</summary>
+    /// <summary>Combines the ten native equipment-change events.</summary>
     public ServerEvent<EquipmentChangedEvent> EquipmentChanged { get; private set; } = null!;
     public ServerEvent<FaceAnimationToggledEvent> FaceAnimationToggled { get; private set; } = null!;
     public ServerEvent<FocusChangedEvent> FocusChanged { get; private set; } = null!;
@@ -81,8 +81,8 @@ public sealed class ServerEvents
     public ServerEvent<NpcHostChangedEvent> NpcHostChanged { get; private set; } = null!;
     public ServerEvent<NpcActionDispatchedEvent> NpcActionDispatched { get; private set; } = null!;
     /// <summary>
-    /// Host zgłosił wynik akcji NPC (<c>onNpcActionFinished</c>). G2O przetwarza wtedy kolejkę akcji tego NPC: w handlerze
-    /// nie dodawaj, nie czyść akcji ani nie niszcz NPC (serwer pada) — odłóż reakcję przez <see cref="Server.Post"/>.
+    /// The host has reported the NPC action result. G2O still owns the queue during this callback.
+    /// Defer queue changes or NPC destruction through <see cref="Server.Post"/> to avoid a server crash.
     /// </summary>
     public ServerEvent<NpcActionCompletedEvent> NpcActionCompleted { get; private set; } = null!;
 

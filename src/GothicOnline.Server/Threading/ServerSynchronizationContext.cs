@@ -1,8 +1,8 @@
 namespace GothicOnline;
 
 /// <summary>
-/// Kontekst synchronizacji wątku gry: kontynuacje <c>await</c> wracają na wątek serwera w kolejnym ticku.
-/// Po zatrzymaniu sesji zaległe kontynuacje są odrzucane.
+/// Game-thread synchronization context that schedules captured continuations on a server tick.
+/// Pending continuations are discarded when the session stops.
 /// </summary>
 internal sealed class ServerSynchronizationContext(Server server) : SynchronizationContext
 {

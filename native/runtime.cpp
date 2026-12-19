@@ -28,10 +28,12 @@ void* symbol(void* library, const char* name) { return dlsym(library, name); }
 #endif
 }
 
+// <root>/host/fxr/<version>/hostfxr -> <root>
 static std::filesystem::path& fxr_path() { static std::filesystem::path path; return path; }
 std::filesystem::path dotnet_root() { return fxr_path().empty() ? std::filesystem::path() : fxr_path().parent_path().parent_path().parent_path().parent_path(); }
 
 InitializeManaged load_managed_host(const std::filesystem::path& directory) {
+    // Keep hostfxr loaded for the process lifetime, as required by CoreCLR.
     static InitializeManaged initialize{};
     if (initialize) return initialize;
     static void* nethost = open_library(directory / nethost_name, true);

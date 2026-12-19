@@ -2,7 +2,7 @@ using GothicOnline.Api;
 
 namespace GothicOnline;
 
-/// <summary>Zdarzenie, które można anulować wyłącznie podczas jego callbacku (jak w G2O cancelEvent).</summary>
+/// <summary>An event that can be cancelled during its callback.</summary>
 public abstract class CancellableEvent
 {
     private readonly CancellableApiEvent source;
@@ -10,7 +10,7 @@ public abstract class CancellableEvent
     public void Cancel() => source.Cancel();
 }
 
-/// <summary>Postać ma zostać zespawnowana u obserwatora; Cancel ukrywa ją przed nim.</summary>
+/// <summary>A character is about to spawn for an observer. Cancelling hides it from that observer.</summary>
 public sealed class CharacterSpawningForPlayerEvent : CancellableEvent
 {
     internal CharacterSpawningForPlayerEvent(PlayerSpawnForPlayerEvent e, Character observer, Character character) : base(e)
@@ -19,7 +19,7 @@ public sealed class CharacterSpawningForPlayerEvent : CancellableEvent
     public Character Character { get; }
 }
 
-/// <summary>Próba zmiany świata (ZEN); Cancel ją blokuje.</summary>
+/// <summary>An attempted world change. Cancelling prevents the change.</summary>
 public sealed class WorldChangingEvent : CancellableEvent
 {
     internal WorldChangingEvent(PlayerChangeWorldEvent e, Character character) : base(e)
@@ -29,7 +29,7 @@ public sealed class WorldChangingEvent : CancellableEvent
     public WaypointName StartPoint { get; }
 }
 
-/// <summary>Podniesienie przedmiotu z ziemi; Cancel je blokuje.</summary>
+/// <summary>An attempt to pick up a ground item. Cancelling prevents the pickup.</summary>
 public sealed class ItemTakenEvent : CancellableEvent
 {
     internal ItemTakenEvent(PlayerTakeItemEvent e, Character character) : base(e)
@@ -38,7 +38,7 @@ public sealed class ItemTakenEvent : CancellableEvent
     public GroundItemInfo Item { get; }
 }
 
-/// <summary>Wyrzucenie przedmiotu na ziemię; Cancel je blokuje.</summary>
+/// <summary>An attempt to drop an item. Cancelling prevents the drop.</summary>
 public sealed class ItemDroppedEvent : CancellableEvent
 {
     internal ItemDroppedEvent(PlayerDropItemEvent e, Character character) : base(e)
@@ -47,14 +47,14 @@ public sealed class ItemDroppedEvent : CancellableEvent
     public GroundItemInfo Item { get; }
 }
 
-/// <summary>Dodawanie bana; Cancel go odrzuca. Ban (i jego Meta) jest ważny tylko podczas callbacku.</summary>
+/// <summary>A pending ban. Cancelling rejects it. The ban and its metadata are valid only during the callback.</summary>
 public sealed class BanAddingEvent : CancellableEvent
 {
     internal BanAddingEvent(BanEvent e) : base(e) => Ban = e.Ban;
     public BanInfo Ban { get; }
 }
 
-/// <summary>Usuwanie bana; Cancel je blokuje. Ban (i jego Meta) jest ważny tylko podczas callbacku.</summary>
+/// <summary>A pending ban removal. Cancelling prevents it. The ban and its metadata are valid only during the callback.</summary>
 public sealed class BanRemovingEvent : CancellableEvent
 {
     internal BanRemovingEvent(UnbanEvent e) : base(e) => Ban = e.Ban;

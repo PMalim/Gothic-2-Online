@@ -1,14 +1,15 @@
 namespace GothicOnline;
 
-/// <summary>Uchwyt timera. Dispose/Cancel zatrzymuje go; jest bezpieczne wielokrotnie i z wnętrza callbacku.</summary>
+/// <summary>Timer handle. Cancel and Dispose can be called repeatedly, including from the callback.</summary>
 public sealed class ServerTimer : IDisposable
 {
     private readonly ServerTimers owner;
     internal Action Callback { get; }
     public TimeSpan? Interval { get; }
-    public bool IsActive { get; private set; } = true;
+    private volatile bool active = true;
+    public bool IsActive => active;
     internal ServerTimer(ServerTimers owner, TimeSpan? interval, Action callback) { this.owner = owner; Interval = interval; Callback = callback; }
-    internal void Complete() => IsActive = false;
-    public void Cancel() => IsActive = false;
+    internal void Complete() => active = false;
+    public void Cancel() => active = false;
     public void Dispose() => Cancel();
 }

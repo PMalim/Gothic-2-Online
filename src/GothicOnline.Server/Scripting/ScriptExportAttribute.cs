@@ -6,12 +6,12 @@ using GothicOnline.Scripting;
 namespace GothicOnline;
 
 /// <summary>
-/// Metoda C# wywoływana ze skryptów Squirrel: <c>csharpCall("nazwa", argumenty...)</c>. Pozwala stopniowo
-/// przenosić logikę z .nut do C# (np. acp.nut woła sprawdzenie uprawnień z C#).
-/// Parametry: bool, int, long, float, double, string, enum (nazwa lub liczba), Player, Npc, Character (id),
-/// PlayerId, NpcId, ItemInstance, NpcInstance, AnimationName, WorldName, Position (tabela/Vec3 z x, y, z).
-/// Wynik: void, bool, liczby, string, enum (liczba), Player/Npc/Character (id), Position/ColorRgb (tabela),
-/// identyfikatory, tablice/listy i słowniki string → wartość. Wyjątek staje się błędem Squirrel.
+/// Exposes a C# method to Squirrel through <c>csharpCall("name", arguments...)</c>.
+/// Use exports when a Squirrel script needs to invoke game-mode logic.
+/// Parameters include booleans, numbers, strings, enums (name or number), players, NPCs and characters (IDs),
+/// typed IDs and names, and positions as a table or Vec3.
+/// Results may be void, scalars, entity IDs, position and color tables, typed identifiers, arrays, lists
+/// or dictionaries with string keys. Exceptions become Squirrel errors.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
 public sealed class ScriptExportAttribute(string name) : Attribute

@@ -2,12 +2,12 @@ using GothicOnline.Api;
 
 namespace GothicOnline;
 
-/// <summary>Przedmioty na ziemi (ItemsGround). Obiekty GroundItem są uchwytami po id, bez referencji Squirrel.</summary>
+/// <summary>Ground items managed by G2O. The SDK uses item IDs to address them.</summary>
 public sealed class GroundItemCollection
 {
     private readonly Server server;
     internal GroundItemCollection(Server server) => this.server = server;
-    /// <summary>Tworzy przedmiot na ziemi w danym świecie.</summary>
+    /// <summary>Creates an item on the ground in the given world.</summary>
     public GroundItem Create(ItemInstance instance, Position position, WorldName world, int amount = 1,
         VirtualWorldId virtualWorld = default, bool physicsEnabled = false, EulerAngles rotation = default)
     {
@@ -17,7 +17,7 @@ public sealed class GroundItemCollection
         GroundItemId id = server.Api.ItemsGround.Create(new GroundItemOptions(instance, amount, physicsEnabled, position, rotation, world, virtualWorld));
         return new GroundItem(server, id);
     }
-    /// <summary>Przedmiot o danym id albo null, gdy już nie istnieje.</summary>
+    /// <summary>Finds an item by ID, or returns null if the item is gone.</summary>
     public GroundItem? Find(GroundItemId id)
     {
         server.CheckThread();

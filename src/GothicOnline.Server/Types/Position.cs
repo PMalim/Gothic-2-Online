@@ -2,7 +2,7 @@ using GothicOnline.Api;
 
 namespace GothicOnline;
 
-/// <summary>Pozycja w świecie Gothic, w centymetrach.</summary>
+/// <summary>Position in the Gothic world, in centimeters.</summary>
 public readonly record struct Position
 {
     public float X { get; }
@@ -21,5 +21,5 @@ public readonly record struct Position
     public Distance DistanceTo(Position other) => new(MathF.Sqrt(DistanceSquared(other)));
 }
 
-/// <summary>Indeks fragmentu (chunk) świata, w którym znajduje się postać.</summary>
+/// <summary>Index of the world chunk that contains the character.</summary>
 public readonly record struct ChunkIndex(int X, int Y);

@@ -7,11 +7,11 @@ using GothicOnline.Api;
 namespace GothicOnline.Network;
 
 /// <summary>
-/// Wiadomość protokołu serwer ↔ klient. Pola to publiczne właściwości w kolejności deklaracji:
+/// Declares a server-to-client or client-to-server message. Public properties define its fields in declaration order:
 /// bool, sbyte, byte, short, ushort, int, uint, float, string, enum, Position, ColorRgb, ItemInstance,
-/// NpcInstance, AnimationName, WorldName oraz tablice/listy tych typów (bez zagnieżdżania).
-/// Typ musi mieć konstruktor z parametrami nazwanymi jak właściwości (np. record) albo pusty konstruktor i settery.
-/// Kod klienta generuje <see cref="ProtocolScript"/> (np. narzędzie tools/ProtocolGen).
+/// NpcInstance, AnimationName, WorldName and one-dimensional arrays or lists of those types.
+/// Use a constructor with parameters matching the properties, or a parameterless constructor with writable properties.
+/// Use <see cref="ProtocolScript"/> or ProtocolGen to generate the client script.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, Inherited = false)]
 public sealed class MessageAttribute(ushort id) : Attribute

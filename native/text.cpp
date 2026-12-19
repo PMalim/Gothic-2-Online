@@ -3,6 +3,8 @@
 #include <stdexcept>
 
 namespace {
+// Windows-1250 bytes 0x80..0xFF -> Unicode, generated from Windows' own code page 1250.
+// Undefined bytes (0x81, 0x83, 0x88, 0x90, 0x98) map to the same C1 control code point, like Windows.
 constexpr std::array<char32_t, 128> cp1250_high = {
     0x20AC, 0x0081, 0x201A, 0x0083, 0x201E, 0x2026, 0x2020, 0x2021,
     0x0088, 0x2030, 0x0160, 0x2039, 0x015A, 0x0164, 0x017D, 0x0179,
@@ -25,6 +27,7 @@ constexpr std::array<char32_t, 128> cp1250_high = {
 [[noreturn]] void invalid() { throw std::runtime_error("Invalid text encoding."); }
 [[noreturn]] void unrepresentable() { throw std::runtime_error("Text cannot be represented in the configured G2O code page."); }
 
+// Strict UTF-8 decoding: no overlong forms, no surrogates, nothing above U+10FFFF.
 char32_t next_code_point(std::string_view input, size_t& i) {
     const auto byte = [&](size_t k) { return static_cast<unsigned char>(input[k]); };
     unsigned char lead = byte(i);
@@ -94,7 +97,7 @@ std::string from_utf8(std::string_view input, unsigned code_page) {
         if (value < 0x80) { output.push_back(static_cast<char>(value)); continue; }
         size_t index = 0;
         while (index < cp1250_high.size() && cp1250_high[index] != value) ++index;
-        if (index == cp1250_high.size()) unrepresentable();
+        if (index == cp1250_high.size()) unrepresentable(); // no best-fit substitution, like WC_NO_BEST_FIT_CHARS
         output.push_back(static_cast<char>(0x80 + index));
     }
     return output;

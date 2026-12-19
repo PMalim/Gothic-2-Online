@@ -2,14 +2,14 @@ using GothicOnline.Api;
 
 namespace GothicOnline;
 
-/// <summary>Lista banów G2O. Zwrócone BanInfo z Meta należy zwolnić przez Dispose.</summary>
+/// <summary>The G2O ban list. Dispose returned bans that carry metadata.</summary>
 public sealed class BanList
 {
     private readonly Server server;
     internal BanList(Server server) => this.server = server;
     private ServerApi Native { get { server.CheckThread(); return server.Api.Server; } }
     public IReadOnlyList<BanInfo> GetAll() => Native.GetBans();
-    /// <summary>Dodaje ban (co najmniej jedno z: Serial, Mac, Ip, Name). Zwraca false, gdy G2O go odrzuci.</summary>
+    /// <summary>Adds a ban with at least one of Serial, Mac, Ip or Name. Returns false if G2O rejects it.</summary>
     public bool Add(BanInfo ban)
     {
         ArgumentNullException.ThrowIfNull(ban);
@@ -17,7 +17,7 @@ public sealed class BanList
             throw new ArgumentException("A ban needs at least one of Serial, Mac, Ip or Name.", nameof(ban));
         return Native.AddBan(ban);
     }
-    /// <summary>Usuwa bany pasujące do podanych pól; single usuwa tylko pierwszy. Zwraca liczbę usuniętych.</summary>
+    /// <summary>Removes matching bans and returns the count. Pass single to remove only the first match.</summary>
     public int Remove(BanInfo match, bool single = false)
     {
         ArgumentNullException.ThrowIfNull(match);

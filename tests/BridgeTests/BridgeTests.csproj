@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../src/GothicOnline.Server/GothicOnline.Server.csproj" /></ItemGroup>
+  <ItemGroup><None Update="reload-settings.json" CopyToPublishDirectory="PreserveNewest" /></ItemGroup>
+</Project>

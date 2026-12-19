@@ -1,0 +1,33 @@
+{
+  "HelpCommand": "help",
+  "Commands": {
+    "Usage": "Usage: {0}",
+    "InvalidArgument": "Invalid arguments. {1}",
+    "NoPermission": "You do not have permission to use /{0}.",
+    "Failed": "Command /{0} failed.",
+    "UnknownHelp": "Unknown command /{0}.",
+    "HelpHeader": "Available commands:",
+    "HelpEntry": "{0}",
+    "HelpEntryWithDescription": "{0} - {1}",
+    "HelpAliases": "Aliases: {0}",
+    "ArgumentErrors": {
+      "TooManyArguments": "Too many arguments.",
+      "MissingValue": "Enter a value for '{1}'.",
+      "OutOfRange": "The value for '{1}' is out of range.",
+      "InvalidValue": "Invalid value for '{1}'.",
+      "ExpectedInt32": "'{1}' must be a whole number in the 32-bit range.",
+      "ExpectedInt64": "'{1}' must be a whole number in the 64-bit range.",
+      "ExpectedNumber": "'{1}' must be a number.",
+      "ExpectedBoolean": "'{1}' must be yes or no.",
+      "ExpectedEnumValue": "Allowed values for '{1}': {0}.",
+      "InvalidDuration": "'{1}' must be a nonnegative duration.",
+      "InvalidDurationUnit": "Use s, m, h or d as the unit for '{1}'.",
+      "PlayerNotFoundById": "No player with that ID.",
+      "PlayerNotFoundByName": "No player with that name.",
+      "AmbiguousPlayerName": "Several players match: {0}."
+    }
+  },
+  "Ready": "C# game mode is ready. Try /cs, /heal or /help.",
+  "Greeting": "Hello, {0}! This command is running in C#.",
+  "Healed": "Health restored."
+}

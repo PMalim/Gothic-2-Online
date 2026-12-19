@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/GothicOnline.Server/GothicOnline.Server.csproj" Private="false" />
+    <CefAsset Include="web/*;../../client/cef/CSHARP-CEF.JS" />
+  </ItemGroup>
+  <Target Name="PackCefSample" AfterTargets="Publish" Condition="'$(CefTemplateDirectory)' != ''">
+    <PropertyGroup>
+      <CefStaging>$(IntermediateOutputPath)cef-web</CefStaging>
+    </PropertyGroup>
+    <MakeDir Directories="$(CefStaging)/_WORK/DATA/WEB;$(CefTemplateDirectory)/resources" />
+    <Copy SourceFiles="@(CefAsset)" DestinationFolder="$(CefStaging)/_WORK/DATA/WEB" />
+    <ZipDirectory SourceDirectory="$(CefStaging)" DestinationFile="$(CefTemplateDirectory)/resources/CEF_HELLO.ZIP" Overwrite="true" />
+  </Target>
+</Project>

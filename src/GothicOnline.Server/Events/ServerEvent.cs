@@ -2,15 +2,15 @@ using GothicOnline.Scripting;
 
 namespace GothicOnline;
 
-/// <summary>Zdarzenie bez argumentów. Subskrypcję można usunąć przez Dispose.</summary>
+/// <summary>An event with no payload. Dispose the returned subscription to remove the handler.</summary>
 public sealed class ServerEvent
 {
     private readonly Server server;
     private readonly string name;
     internal ServerEvent(Server server, string name) { this.server = server; this.name = name; }
-    /// <param name="callback">Synchroniczny handler na wątku gry.</param>
-    /// <param name="priority">Mniejsza liczba = wcześniej; domyślnie 9999.</param>
-    /// <param name="filter">Tylko <see cref="EventFilter.Throttle"/> — zdarzenie nie dotyczy postaci.</param>
+    /// <param name="callback">Synchronous handler on the game thread.</param>
+    /// <param name="priority">Lower values run earlier. The default is 9999.</param>
+    /// <param name="filter">Optional throttle for an event with no character argument.</param>
     public IDisposable Subscribe(Action callback, int priority = 9999, EventFilter? filter = null)
     {
         Validate.Synchronous(callback);
@@ -20,7 +20,7 @@ public sealed class ServerEvent
     }
 }
 
-/// <summary>Zdarzenie z kontraktem payloadu T. Typ i liczba argumentów natywnych są sprawdzane przed callbackiem.</summary>
+/// <summary>A typed event. The native argument count and types are checked before dispatch.</summary>
 public sealed class ServerEvent<T>
 {
     private readonly Func<Action<T>, int, EventFilter?, IDisposable> subscribe;
@@ -40,9 +40,9 @@ public sealed class ServerEvent<T>
         this.subscribe = subscribe;
         this.hasCharacter = hasCharacter;
     }
-    /// <param name="callback">Synchroniczny handler na wątku gry.</param>
-    /// <param name="priority">Mniejsza liczba = wcześniej; domyślnie 9999.</param>
-    /// <param name="filter">Filtr w module C++ (<see cref="EventFilter"/>): wybrane postacie i/lub ograniczenie częstotliwości.</param>
+    /// <param name="callback">Synchronous handler on the game thread.</param>
+    /// <param name="priority">Lower values run earlier. The default is 9999.</param>
+    /// <param name="filter">Optional native character filter, throttle or both.</param>
     public IDisposable Subscribe(Action<T> callback, int priority = 9999, EventFilter? filter = null)
     {
         Validate.Synchronous(callback);

@@ -1,0 +1,19 @@
+using GothicOnline;
+
+public static class ValidUsage
+{
+    public static void Configure(Server server, Player player, Npc npc)
+    {
+        player.Health = player.MaxHealth;
+        player.Position = new Position(0, 200, -1500);
+        player.Inventory.Give(new ItemInstance("ITMW_SCHWERT1"));
+        player.SetWeaponSkill(WeaponSkill.OneHanded, new Proficiency(60));
+        player.SetRespawnDelay(TimeSpan.FromSeconds(5));
+        player.SendMessage(ColorRgb.Green, "Welcome!");
+        npc.AttackMelee(player, MeleeAttack.Forward);
+        Player? lookup = server.Players.Find(player.Id);
+        server.Events.PlayerJoined.Subscribe(e => e.Player.SendMessage(ColorRgb.Gold, "Welcome!"));
+        server.Events.CharacterDamaged.Subscribe(e => { e.Amount = 10; e.Cancel(); });
+        server.Post(s => s.Log("Ready."));
+    }
+}

@@ -612,18 +612,18 @@ inline constexpr ApiBinding api_bindings[] = {
     {Operation::Constant, "", "WEATHER_RAIN", 0, 0, {}, 4, -1, ""},
 };
 inline constexpr ApiProjection api_projections[] = {
-    {false, 2, {"name", "index"}},
-    {false, 3, {"x", "y", "z"}},
-    {false, 2, {"hour", "min"}},
-    {false, 3, {"day", "hour", "min"}},
-    {false, 3, {"type", "id", "status"}},
-    {true, 2, {"type", "id"}},
-    {false, 4, {"r", "g", "b", "a"}},
-    {false, 6, {"bodyModel", "bodyTxt", "headModel", "headTxt", "teethTxt", "skinColor"}},
-    {false, 3, {"x", "y", "z"}},
-    {false, 2, {"x", "y"}},
-    {true, 2, {"aniName", "layer"}},
-    {false, 4, {"name", "x", "y", "z"}},
+    {false, 2, {"name", "index"}}, // DaedalusSymbol
+    {false, 3, {"x", "y", "z"}}, // Vec3Value
+    {false, 2, {"hour", "min"}}, // ClockTime
+    {false, 3, {"day", "hour", "min"}}, // WorldTime
+    {false, 3, {"type", "id", "status"}}, // NpcActionInfo
+    {true, 2, {"type", "id"}}, // []NpcActionEntry
+    {false, 4, {"r", "g", "b", "a"}}, // ColorValue
+    {false, 6, {"bodyModel", "bodyTxt", "headModel", "headTxt", "teethTxt", "skinColor"}}, // PlayerVisual
+    {false, 3, {"x", "y", "z"}}, // Scale3
+    {false, 2, {"x", "y"}}, // Vec2iValue
+    {true, 2, {"aniName", "layer"}}, // []FaceAnimation
+    {false, 4, {"name", "x", "y", "z"}}, // WaypointInfo
 };
 inline constexpr ApiEventShape api_event_shapes[] = {
     {"onPlayerChangeChunk", 2, {-1, 9}},

@@ -3,10 +3,10 @@ using GothicOnline.Scripting;
 namespace GothicOnline;
 
 /// <summary>
-/// Subskrypcje zdarzeń G2O. Subskrypcje o tym samym zdarzeniu, priorytecie, kształcie argumentów i filtrze dzielą jeden
-/// handler natywny: argumenty przechodzą przez most raz i są tu rozsyłane w kolejności subskrypcji. Priorytet jest częścią
-/// klucza, więc kolejność względem handlerów Squirrel się nie zmienia; różne filtry wymagają osobnych handlerów, bo filtr
-/// działa w C++ przed wspólnym rozesłaniem.
+/// Subscriptions with the same event, priority, argument shape and filter share one native G2O handler.
+/// The bridge reads the arguments once and calls handlers in subscription order.
+/// Priority determines ordering relative to Squirrel handlers. Different filters use separate native
+/// handlers so each filter runs in C++ before dispatch.
 /// </summary>
 internal sealed unsafe class EventRouter(Server server, NativeBridge bridge)
 {
@@ -23,7 +23,7 @@ internal sealed unsafe class EventRouter(Server server, NativeBridge bridge)
     private readonly Dictionary<long, Group> subscriptions = [];
     private static long nextId;
 
-    /// <summary>Zdarzenie, którego handler właśnie działa (do sprawdzania ważności <see cref="GameEvent"/>).</summary>
+    /// <summary>The event currently being dispatched, used to check <see cref="GameEvent"/> lifetimes.</summary>
     internal GameEvent? Current { get; private set; }
     internal (int Groups, int Subscriptions) Counts => (groupsByToken.Count, subscriptions.Count);
 
@@ -49,7 +49,7 @@ internal sealed unsafe class EventRouter(Server server, NativeBridge bridge)
         return new Subscription(this, id);
     }
 
-    /// <summary>Wywołanie z modułu natywnego: zdarzenie G2O dla grupy o danym tokenie.</summary>
+    /// <summary>Dispatches a native G2O event to the subscription group identified by its token.</summary>
     internal void Dispatch(long token, NativeValue* values, int count)
     {
         server.CheckThread();
@@ -92,7 +92,7 @@ internal sealed unsafe class EventRouter(Server server, NativeBridge bridge)
         subscriptions.Remove(id);
     }
 
-    /// <summary>Koniec sesji: usuwa wszystkie handlery natywne.</summary>
+    /// <summary>Removes all native event handlers when the session ends.</summary>
     internal void Clear()
     {
         foreach (long token in groupsByToken.Keys.ToArray())

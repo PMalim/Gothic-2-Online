@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace GothicOnline;
 
-// Wartości tych enumów są logiczne. SDK mapuje je na stałe odczytane z G2O.
+// SDK enum values map to constants read from the running G2O server.
 public enum WeaponMode { None, Fists, Dagger, OneHandedSword, TwoHandedSword, Bow, Crossbow, Magic, Maximum }
 
 public enum WeaponSkill { OneHanded, TwoHanded, Bow, Crossbow }

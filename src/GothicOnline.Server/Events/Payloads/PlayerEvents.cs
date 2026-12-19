@@ -13,7 +13,7 @@ public sealed record PlayerCommandEvent(Player Player, string Command, string Pa
 
 public sealed record PlayerMessageEvent(Player Player, string Message);
 
-/// <summary>Pakiet od klienta. Packet jest ważny tylko w trakcie callbacku; odczytaj dane od razu.</summary>
+/// <summary>A packet from a client. Read it during the event callback.</summary>
 public sealed record PacketReceivedEvent(Player Player, Packet Packet);
 
 public enum CheatType { SpeedHack, Unknown }

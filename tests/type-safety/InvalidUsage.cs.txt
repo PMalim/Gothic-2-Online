@@ -1,0 +1,19 @@
+using GothicOnline;
+
+public static class InvalidUsage
+{
+    public static void Configure(Server server, Player player, Npc npc)
+    {
+        server.Players.Find(npc.Id); // REJECT: NpcId is not PlayerId.
+        npc.AttackMelee(player, WeaponMode.Bow); // REJECT: WeaponMode is not MeleeAttack.
+        player.Inventory.Give(new NpcInstance("WOLF")); // REJECT: NpcInstance is not ItemInstance.
+        player.Position = "0,200,-1500"; // REJECT: string is not Position.
+        player.SetRespawnDelay(5000); // REJECT: int is not TimeSpan.
+        player.SendMessage(123, "message"); // REJECT: int is not ColorRgb.
+        npc.AttackMelee(5); // REJECT: int is not Character.
+        server.Events.PlayerJoined.Subscribe((PlayerCommandEvent e) => { }); // REJECT: wrong event payload.
+        server.Call("setPlayerHealth", 0, 100); // REJECT: dynamic calls are not the normal Server API.
+        player.SetWeaponSkill(MeleeAttack.Left, new Proficiency(50)); // REJECT: wrong enum.
+        server.Dispose(); // REJECT: the host owns the server lifetime.
+    }
+}
