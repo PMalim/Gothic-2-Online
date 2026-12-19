@@ -24,7 +24,6 @@ inline constexpr ApiBinding api_bindings[] = {
     {Operation::Get, "Sky", "weather", 0, 0, {}, 4, -1, ""},
     {Operation::Set, "Sky", "weather", 1, 1, {4}, 1, -1, ""},
     {Operation::Get, "Sky", "raining", 0, 0, {}, 2, -1, ""},
-    {Operation::Set, "Sky", "raining", 1, 1, {2}, 1, -1, ""},
     {Operation::Get, "Sky", "renderLightning", 0, 0, {}, 2, -1, ""},
     {Operation::Set, "Sky", "renderLightning", 1, 1, {2}, 1, -1, ""},
     {Operation::Get, "Sky", "windScale", 0, 0, {}, 8, -1, ""},

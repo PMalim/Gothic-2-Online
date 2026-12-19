@@ -15,5 +15,6 @@ public static class InvalidUsage
         server.Call("setPlayerHealth", 0, 100); // REJECT: dynamic calls are not the normal Server API.
         player.SetWeaponSkill(MeleeAttack.Left, new Proficiency(50)); // REJECT: wrong enum.
         server.Dispose(); // REJECT: the host owns the server lifetime.
+        server.Api.Sky.Raining = true; // REJECT: G2O exposes the rain state as read-only.
     }
 }

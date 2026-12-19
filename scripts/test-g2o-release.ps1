@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$Distribution,
     [string]$BindingTestAssembly,
-    [ValidatePattern('^[0-9]+(\.[0-9]+){3}$')][string]$Version = '0.4.1.3'
+    [ValidatePattern('^[0-9]+(\.[0-9]+){3}$')][string]$Version = '0.4.2.0'
 )
 
 $ErrorActionPreference = 'Stop'

@@ -6,11 +6,14 @@ The bridge uses the game's existing connection. C# sends named JSON events to th
 
 1. Install the [Gothic Online CEF client module](https://docs.gothic-online.com/0.4.0/resources/client-modules/#cef) as directed by its release. The game client needs the matching CEF binaries and resources.
 2. Copy the plugin package's `modules/`, `gamemodes/` and `scripts/` directories into the G2O server directory.
-3. Configure the CEF example by using this import in place of `scripts/csharp.xml`.
+3. Add the CEF module and example import directly under `<server>` in the server's root `config.xml`. Use the example import in place of `scripts/csharp.xml`.
 
    ```xml
+   <module src="CEF.dll" type="client" />
    <import src="scripts/cef-example/example.xml" />
    ```
+
+   G2O resolves module paths relative to the XML file that declares them. The root declaration loads `Multiplayer/modules/CEF.dll` on the client. Keep it in the root configuration when using the CEF project template too.
 
 4. Start the server, join from the game client and press **F6**. The panel reports when it has received the server's reply to the ready event. Click **Send a ping** to test a round trip.
 

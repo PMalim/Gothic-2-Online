@@ -42,7 +42,7 @@ if ($BindingTestAssembly) {
     csharpStop();
     foreach (codePage in [1250, 65001]) {
         try {
-            if (!csharpStart("gamemodes/BridgeTests.dll", "BridgeTests.G2O041BindingsGamemode", codePage))
+            if (!csharpStart("gamemodes/BridgeTests.dll", "BridgeTests.G2OBindingsGamemode", codePage))
                 throw "Could not start the binding test game mode";
         } catch (error) {
             print("G2O bindings failed at code page " + codePage + ": " + error);
@@ -96,7 +96,7 @@ try {
         $log -notmatch 'C# game mode is ready' -or $log -notmatch 'core functions verified') {
         throw "C# gamemode smoke test failed (exit $($process.ExitCode)). Logs: $stage"
     }
-    if ($BindingTestAssembly -and [regex]::Matches($log, 'G2O_041_BINDINGS_OK').Count -ne 2) {
+    if ($BindingTestAssembly -and [regex]::Matches($log, 'G2O_BINDINGS_OK').Count -ne 2) {
         throw "Expected successful binding tests for Windows-1250 and UTF-8. Logs: $stage"
     }
     Write-Host "PASS: G2O x64, native module, .NET host and game ticks. Logs: $stage"

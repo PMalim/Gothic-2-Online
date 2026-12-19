@@ -1,7 +1,6 @@
 <server>
   <module src="../../modules/g2o-csharp" type="server" />
   <script src="bootstrap.nut" type="server" />
-  <module src="CEF.dll" type="client" />
   <resource zip="Cef/PANEL.ZIP" />
   <script src="protocol.g.nut" type="client" />
   <script src="Cef/bridge.nut" type="client" />

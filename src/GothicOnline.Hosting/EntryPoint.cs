@@ -18,7 +18,7 @@ public static unsafe partial class EntryPoint
     internal static int Initialize(NativeApi* native, ManagedApi* managed, byte* assemblyPath, byte* typeName, int flags)
     {
         if (native == null || native->Size != sizeof(NativeApi) || managed == null) return -1;
-        if (native->Version != 7 || managed->Version != 3 || managed->Size != sizeof(ManagedApi))
+        if (native->Version != 8 || managed->Version != 3 || managed->Size != sizeof(ManagedApi))
         {
             LogStartFailure(*native, $"Incompatible bridge ABI. Native {native->Version}, managed {managed->Version}. Use modules from the same package.");
             return -1;

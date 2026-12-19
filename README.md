@@ -4,7 +4,7 @@ Write server-side game modes for Gothic 2 Online in C#. The native G2O module ho
 
 [Download Windows and Linux builds](https://github.com/PMalim/Gothic-2-Online/releases/latest) · [Install the plugin](docs/install.md) · [Write a game mode](docs/gamemode.md) · [Connect a CEF page](docs/cef.md)
 
-The bindings target G2O 0.4.1.3. Compared with the 0.3.9 reference, the server and shared API gains `server.Api.Json`, `PerformanceCounter` with `PrecisionUnit`, and `server.Api.Shared.UuidV4()` and `UuidV7()`. The existing server and shared reference entries are unchanged. See the [API coverage report](docs/api-coverage.md) for the binding surface.
+The bindings target G2O 0.4.2.0. `server.Api.Sky.Raining` is read-only, and `server.Api.Server.SetServerDescription` accepts up to 8192 bytes on this engine version. Rebuild existing game modes against SDK 0.3 before upgrading. See the [API coverage report](docs/api-coverage.md) for the binding surface.
 
 The JSON UTF-8 bindings convert between UTF-8 JSON and the configured game code page. A Windows-1250 session rejects characters its Squirrel strings cannot represent. The UUID methods are for ordinary identifiers such as game objects and correlation IDs. See the [G2O 0.4.1 changelog](https://docs.gothic-online.com/0.4.1/changelog/).
 
@@ -56,6 +56,6 @@ Download a Windows x64 server ZIP from the [G2O releases](https://gitlab.com/got
 .\scripts\test-g2o-windows.ps1 -ServerZip C:\path\to\server-windows-x64.zip
 ```
 
-To exercise the new bindings as part of the smoke test, add `-BindingTestAssembly build/windows-x64/managed-tests/BridgeTests.dll`. The standalone repository's GitHub Actions workflow runs that test on official G2O 0.4.1.3 for Windows and Linux, using both Windows-1250 and UTF-8 sessions. On Linux, run `pwsh scripts/test-g2o-release.ps1 -Distribution dist/linux-x64 -BindingTestAssembly build/linux-x64/managed-tests/BridgeTests.dll` after building.
+To exercise the bindings as part of the smoke test, add `-BindingTestAssembly build/windows-x64/managed-tests/BridgeTests.dll`. GitHub Actions runs that test on official G2O 0.4.2.0 for Windows and Linux, using both Windows-1250 and UTF-8 sessions. On a Linux host with the required G2O runtime libraries, run `pwsh scripts/test-g2o-release.ps1 -Distribution dist/linux-x64 -BindingTestAssembly build/linux-x64/managed-tests/BridgeTests.dll` after building.
 
 Dependency information is in [Third-party notices](THIRD_PARTY_NOTICES.md).

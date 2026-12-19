@@ -4,17 +4,36 @@ using GothicOnline.Api;
 
 namespace BridgeTests;
 
-/// <summary>Exercises the new bindings on the official server via scripts/test-g2o.ps1.</summary>
-public sealed class G2O041BindingsGamemode : IGamemode
+/// <summary>Exercises the bindings on the official server via scripts/test-g2o.ps1.</summary>
+public sealed class G2OBindingsGamemode : IGamemode
 {
     public void Start(Server server)
     {
-        Check(server.Compatibility.BindingVersion == "0.4.1.3", "The binding version is incorrect.");
+        Check(server.Compatibility.BindingVersion == "0.4.2.0", "The binding version is incorrect.");
         Check(Guid.TryParseExact(server.Api.Shared.UuidV4(), "D", out var v4) && v4.Version == 4, "Expected a UUID v4.");
         Check(Guid.TryParseExact(server.Api.Shared.UuidV7(), "D", out var v7) && v7.Version == 7, "Expected a UUID v7.");
         CheckCounter(server);
         CheckJson(server.Api.Json);
-        server.Log("G2O_041_BINDINGS_OK");
+        CheckServerDescription(server.Api.Server);
+        _ = server.Api.Sky.Raining;
+        server.Log("G2O_BINDINGS_OK");
+    }
+
+    private static void CheckServerDescription(ServerApi api)
+    {
+        string original = api.GetServerDescription();
+        string maximum = new('x', 8192);
+        try
+        {
+            Check(api.SetServerDescription(maximum), "G2O rejected an 8192-byte description.");
+            Check(api.GetServerDescription() == maximum, "G2O changed an 8192-byte description.");
+            Check(!api.SetServerDescription(maximum + "x"), "G2O accepted an 8193-byte description.");
+            Check(api.GetServerDescription() == maximum, "A rejected description replaced the previous value.");
+        }
+        finally
+        {
+            api.SetServerDescription(original);
+        }
     }
 
     private static void CheckCounter(Server server)

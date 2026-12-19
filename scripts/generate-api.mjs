@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const source=JSON.parse(fs.readFileSync(path.join(root,'bindings/g2o-0.4.1.3.json'),'utf8'));
+const source=JSON.parse(fs.readFileSync(path.join(root,'bindings/g2o-0.4.2.0.json'),'utf8'));
 const out=path.join(root,'src/GothicOnline.Server/Api/Generated');
 const bindings=[], coverage=[], bindingIds=[], eventShapes=[];
 const pas=s=>s.replace(/(^|_)([a-z])/g,(_,a,b)=>b.toUpperCase());

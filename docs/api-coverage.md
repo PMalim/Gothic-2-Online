@@ -1,8 +1,8 @@
 # Server/shared API mapping
 
-Source: [official documentation](https://gitlab.com/gothic-online/platform/docs), commit `8d7d1b50c2500764e6a3cebf10bf3c62d8ee865f`, target server 0.4.1.3.
+Source: [official documentation](https://gitlab.com/gothic-online/platform/docs), commit `792b0840597af738b2a526d325ecd60f3d6db802`, target server 0.4.2.0.
 
-185 functions, 20 classes, 50 events, 128 constants. 623 fixed native binding descriptors.
+185 functions, 20 classes, 50 events, 128 constants. 622 fixed native binding descriptors.
 
 Public module entry points: `server.Api.Server`, `server.Api.Shared`, `server.Api.Events`, `server.Api.Constants`, `server.Api.Daedalus`, `server.Api.ItemsGround`, `server.Api.Sky`, `server.Api.Mds`, `server.Api.Json`. Native classes have named constructors, properties and methods in `GothicOnline.Api`. All callbacks are synchronous.
 
@@ -49,7 +49,7 @@ Public module entry points: `server.Api.Server`, `server.Api.Shared`, `server.Ap
 | NpcAction.onFinished | NpcAction.OnFinished | `void onFinished(int npc_id, bool result)` | mapped |
 | NpcAction.onSerialize | NpcAction.OnSerialize | `void onSerialize(instance packet)` | mapped |
 | Sky.weather | Sky.Weather | `Weather { get; set; }` | mapped |
-| Sky.raining | Sky.Raining | `bool { get; set; }` | mapped |
+| Sky.raining | Sky.Raining | `bool { get; }` | mapped |
 | Sky.renderLightning | Sky.RenderLightning | `bool { get; set; }` | mapped |
 | Sky.windScale | Sky.WindScale | `float { get; set; }` | mapped |
 | Sky.dontRain | Sky.DontRain | `bool { get; set; }` | mapped |

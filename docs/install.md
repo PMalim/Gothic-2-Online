@@ -2,6 +2,8 @@
 
 Use an existing [Gothic 2 Online server](https://gitlab.com/gothic-online/platform/server/-/releases) and install the [.NET 10 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) for the same operating system and architecture. On Windows, install the matching Microsoft Visual C++ Redistributable if the native module needs it.
 
+The official G2O 0.4.2.0 Linux x64 server requires libcurl and an OpenSSL library that provides `OPENSSL_3.3.0`. Debian 13 provides these dependencies through `libcurl4t64` and `libssl3t64`.
+
 1. Copy the package's `modules/`, `gamemodes/` and `scripts/` directories into the G2O server directory. Keep their relative paths.
 2. Add this import inside the root `<server>` of the server's `config.xml`.
 
@@ -15,7 +17,7 @@ The XML import loads `g2o-csharp` with the correct architecture suffix and runs 
 
 To try the in-game browser bridge, follow the [CEF example instructions](cef.md).
 
-To create a new project from the unpacked SDK distribution, run `dotnet new install ./templates/gamemode`, then `dotnet new g2o-gamemode -n MyGame`. Add `--cef` for the optional panel. Publish the project with `dotnet publish -c Release -p:G2OHome=/path/to/sdk` and copy the publish directory into `gamemodes/MyGame/` on the server. Add `<import src="gamemodes/MyGame/scripts.xml" />` to the server configuration.
+To create a new project from the unpacked SDK distribution, run `dotnet new install ./templates/gamemode`, then `dotnet new g2o-gamemode -n MyGame`. Add `--cef` for the optional panel. Publish the project with `dotnet publish -c Release -p:G2OHome=/path/to/sdk` and copy the publish directory into `gamemodes/MyGame/` on the server. Add `<import src="gamemodes/MyGame/scripts.xml" />` to the server configuration. For a CEF project, also add `<module src="CEF.dll" type="client" />` directly under the root `<server>`.
 
 ## Load your own game mode
 

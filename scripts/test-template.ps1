@@ -10,6 +10,11 @@ $stage = Join-Path $projectRoot ("build/template-test-" + [Guid]::NewGuid().ToSt
 New-Item -ItemType Directory -Path $stage | Out-Null
 $hive = Join-Path $stage 'hive'
 
+$exampleManifest = [xml](Get-Content -LiteralPath (Join-Path $package 'scripts/cef-example/example.xml') -Raw)
+if ($exampleManifest.SelectSingleNode('/server/module[@type="client"]')) {
+    throw 'Declare client modules in the root server configuration so G2O uses the client modules directory.'
+}
+
 function Invoke-Dotnet([string[]]$Arguments) {
     & dotnet @Arguments
     if ($LASTEXITCODE -ne 0) { throw "dotnet exited with $LASTEXITCODE." }
@@ -38,6 +43,9 @@ foreach ($cef in $false, $true) {
     if ($cef) {
         if ($protocol -notmatch 'CSharpCefClientMessage' -or $manifest.server.resource.zip -ne 'Cef/PANEL.ZIP') {
             throw 'The CEF protocol or resource reference is missing.'
+        }
+        if ($manifest.SelectSingleNode('/server/module[@type="client"]')) {
+            throw 'The template import must leave the CEF module declaration to the root server configuration.'
         }
         $panel = [IO.Compression.ZipFile]::OpenRead((Join-Path $published 'Cef/PANEL.ZIP'))
         try {

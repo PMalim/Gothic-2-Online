@@ -1,7 +1,7 @@
 {
-  "version": "0.4.1.3",
+  "version": "0.4.2.0",
   "source": "https://gitlab.com/gothic-online/platform/docs",
-  "commit": "8d7d1b50c2500764e6a3cebf10bf3c62d8ee865f",
+  "commit": "792b0840597af738b2a526d325ecd60f3d6db802",
   "classes": [
     {
       "callbacks": [],
@@ -523,7 +523,7 @@
           "description": "Represents the raining/snowing state.",
           "name": "raining",
           "notes": [],
-          "read_only": false,
+          "read_only": true,
           "returns": {
             "description": "`true` if it's currently raining/snowing, otherwise `false`.",
             "type": "bool"
@@ -5288,10 +5288,10 @@
       "category": "Game",
       "declaration": "bool setServerDescription(string description)",
       "deprecated": null,
-      "description": "This function will set the description of the server.",
+      "description": "Sets the server description, up to 8192 bytes on G2O 0.4.2.0.",
       "name": "setServerDescription",
       "notes": [
-        "The server description limit is set to 400 characters."
+        "The server description limit is 8192 bytes."
       ],
       "params": [
         {

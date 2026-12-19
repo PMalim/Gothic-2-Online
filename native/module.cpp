@@ -885,7 +885,7 @@ int32_t __cdecl unsubscribe(int64_t token) noexcept {
     } catch (const std::exception& error) { log_text(error.what()); return -1; }
     catch (...) { return -1; }
 }
-NativeApi native{sizeof(NativeApi), 7, invoke, free_value, reference, subscribe, unsubscribe, log_text, set_filter};
+NativeApi native{sizeof(NativeApi), 8, invoke, free_value, reference, subscribe, unsubscribe, log_text, set_filter};
 
 void stop() {
     check_thread();

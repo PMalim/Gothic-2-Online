@@ -1,12 +1,12 @@
 {
-  "version": "0.4.1.3",
-  "commit": "8d7d1b50c2500764e6a3cebf10bf3c62d8ee865f",
+  "version": "0.4.2.0",
+  "commit": "792b0840597af738b2a526d325ecd60f3d6db802",
   "counts": {
     "functions": 185,
     "classes": 20,
     "events": 50,
     "constants": 128,
-    "bindings": 623
+    "bindings": 622
   },
   "errata": [
     [
@@ -188,7 +188,7 @@
     {
       "symbol": "Sky.raining",
       "target": "Sky.Raining",
-      "signature": "bool { get; set; }",
+      "signature": "bool { get; }",
       "status": "mapped"
     },
     {
