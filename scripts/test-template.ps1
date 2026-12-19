@@ -14,6 +14,16 @@ $exampleManifest = [xml](Get-Content -LiteralPath (Join-Path $package 'scripts/c
 if ($exampleManifest.SelectSingleNode('/server/module[@type="client"]')) {
     throw 'Declare client modules in the root server configuration so G2O uses the client modules directory.'
 }
+$exampleConfig = [xml](Get-Content -LiteralPath (Join-Path $package 'scripts/cef-example/config.xml') -Raw)
+if (!$exampleConfig.SelectSingleNode('/server/module[@type="client" and @src="CEF.dll"]') -or
+    !$exampleConfig.SelectSingleNode('/server/import[@src="scripts/cef-example/example.xml"]')) {
+    throw 'The standalone CEF server configuration must load CEF from the standard client modules directory.'
+}
+foreach ($file in 'scripts/run-cef-example.ps1', 'scripts/get-g2o-server.ps1', $exampleConfig.server.script.src) {
+    if (!$file -or !(Test-Path -LiteralPath (Join-Path $package $file) -PathType Leaf)) {
+        throw "The standalone CEF example server is missing $file."
+    }
+}
 
 function Invoke-Dotnet([string[]]$Arguments) {
     & dotnet @Arguments

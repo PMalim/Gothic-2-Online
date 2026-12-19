@@ -2,20 +2,32 @@
 
 The bridge uses the game's existing connection. C# sends named JSON events to the player's Squirrel client, and the client forwards them to the in-game browser. JavaScript sends named events back through the same route.
 
-## Run the example
+## Run a standalone example server
 
-1. Install the [Gothic Online CEF client module](https://docs.gothic-online.com/0.4.0/resources/client-modules/#cef) as directed by its release. The game client needs the matching CEF binaries and resources.
-2. Copy the plugin package's `modules/`, `gamemodes/` and `scripts/` directories into the G2O server directory.
-3. Add the CEF module and example import directly under `<server>` in the server's root `config.xml`. Use the example import in place of `scripts/csharp.xml`.
+Install PowerShell 7 and the x64 .NET 10 Runtime on the server. On Linux, also install libcurl and an OpenSSL library that provides `OPENSSL_3.3.0`. Install the [Gothic Online CEF client module](https://docs.gothic-online.com/0.4.1/resources/client-modules/#cef) in your Gothic II client. Use the `Multiplayer/data.xml` generated from that game installation. If you need to create it, follow the [G2O server setup instructions](https://gitlab.com/gothic-online/platform/server/-/blob/0.4.2.0/README.md).
 
-   ```xml
-   <module src="CEF.dll" type="client" />
-   <import src="scripts/cef-example/example.xml" />
-   ```
+Run this command from the unpacked Windows or Linux x64 SDK package.
 
-   G2O resolves module paths relative to the XML file that declares them. The root declaration loads `Multiplayer/modules/CEF.dll` on the client. Keep it in the root configuration when using the CEF project template too.
+```powershell
+pwsh -File ./scripts/run-cef-example.ps1 -DataXml "/path/to/Multiplayer/data.xml"
+```
 
-4. Start the server, join from the game client and press **F6**. The panel reports when it has received the server's reply to the ready event. Click **Send a ping** to test a round trip.
+The script downloads the official G2O 0.4.2.0 server, creates `cef-example-server/`, copies the SDK and the example configuration, and starts the server in the terminal. Use `-ServerZip` with an existing official server ZIP to skip the download. Use `-ServerDirectory` to choose another new directory or `-Port` to change the default port of `28970`.
+
+Connect the game client to `127.0.0.1:28970`. The example spawns you in New World. Press **F6** and click **Send a ping**. The reply from C# appears in the panel. To restart the prepared server, open its directory and run `G2O_Server.x64.exe` on Windows or `./G2O_Server.x64` on Linux.
+
+The full server configuration is included at `scripts/cef-example/config.xml` in the SDK package. To set up the standalone example manually, copy that file to the server root as `config.xml`, copy `data.xml` alongside it, and copy the SDK's `modules/`, `gamemodes/` and `scripts/` directories into the server.
+
+## Run the panel on an existing server
+
+Copy the SDK's `modules/`, `gamemodes/` and `scripts/` directories into the G2O server directory. Add the CEF module and example import directly under `<server>` in the server's root `config.xml`. Use the example import in place of `scripts/csharp.xml`.
+
+```xml
+<module src="CEF.dll" type="client" />
+<import src="scripts/cef-example/example.xml" />
+```
+
+G2O resolves module paths relative to the XML file that declares them. The root declaration loads `Multiplayer/modules/CEF.dll` on the client. Keep it in the root configuration when using the CEF project template too.
 
 Edit `examples/CefHello/web/CEF-HELLO-TEXTS.JS` before publishing to change the title, labels and connection messages. In the packaged `scripts/cef-example/resources/CEF_HELLO.ZIP`, the file is at `_WORK/DATA/WEB/CEF-HELLO-TEXTS.JS`. The available placeholders are `{player}` in `connected` and `{number}` in `pong`.
 

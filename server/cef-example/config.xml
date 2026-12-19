@@ -1,0 +1,12 @@
+<server>
+    <config public="false" host_name="Gothic Online C# CEF Example" max_slots="4" port="28970" />
+    <master url="https://api.gothic-online.com" />
+    <version build="0" />
+    <world name="NEWWORLD\NEWWORLD.ZEN" />
+    <data src="data.xml" />
+    <mds src="mds.xml" />
+    <faceani src="faceani.xml" />
+    <module src="CEF.dll" type="client" />
+    <import src="scripts/cef-example/example.xml" />
+    <script src="scripts/cef-example/spawn.nut" type="server" />
+</server>
