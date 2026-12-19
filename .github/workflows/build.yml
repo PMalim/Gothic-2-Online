@@ -30,8 +30,8 @@ jobs:
         run: ./scripts/build.ps1 -Architecture x64
       - name: Build and test Linux x64
         if: matrix.platform == 'linux'
-        run: bash scripts/build-linux.sh -E '^devtools$'
-      - name: Test the Linux watchdog dump
+        run: bash scripts/build-linux.sh -E '^(devtools|sdk-features)$'
+      - name: Test Linux memory dumps
         if: matrix.platform == 'linux'
         run: |
           docker run --rm --cap-add SYS_PTRACE --volume "${PWD}:${PWD}:ro" --workdir "${PWD}" \
@@ -40,7 +40,7 @@ jobs:
               apt-get install -y --no-install-recommends cmake
               test_dir=$(mktemp -d)
               cp build/linux-x64/CTestTestfile.cmake "$test_dir"
-              ctest --test-dir "$test_dir" --no-tests=error --output-on-failure -R "^devtools$"'
+              ctest --test-dir "$test_dir" --no-tests=error --output-on-failure -R "^(devtools|sdk-features)$"'
       - name: Test the type contracts and template on Linux
         if: matrix.platform == 'linux'
         shell: pwsh
