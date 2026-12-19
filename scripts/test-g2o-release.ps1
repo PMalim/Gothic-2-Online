@@ -1,5 +1,6 @@
 param(
     [Parameter(Mandatory)][string]$Distribution,
+    [string]$BindingTestAssembly,
     [ValidatePattern('^[0-9]+(\.[0-9]+){3}$')][string]$Version = '0.4.1.3'
 )
 
@@ -14,4 +15,4 @@ if ($asset.Count -ne 1) { throw "Missing $platform x64 asset in the G2O $Version
 $uri = if ($asset[0].direct_asset_url) { $asset[0].direct_asset_url } else { $asset[0].url }
 $zip = Join-Path $downloads "server-$platform-x64-$Version.zip"
 Invoke-WebRequest -Uri $uri -OutFile $zip
-& (Join-Path $PSScriptRoot 'test-g2o.ps1') -ServerZip $zip -Distribution $Distribution
+& (Join-Path $PSScriptRoot 'test-g2o.ps1') -ServerZip $zip -Distribution $Distribution -BindingTestAssembly $BindingTestAssembly

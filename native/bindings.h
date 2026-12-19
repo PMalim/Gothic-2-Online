@@ -1,6 +1,7 @@
 #pragma once
 #include "bridge.h"
 #include <array>
+enum class BindingTextMode : uint8_t { Session, ParseUtf8, DumpUtf8 };
 struct ApiBinding {
     Operation operation;
     const char* owner;
@@ -14,6 +15,7 @@ struct ApiBinding {
     int32_t projection;
     // Expected Squirrel class of an instance result ("" = any). Checked with sq_instanceof.
     const char* result_class;
+    BindingTextMode text_mode = BindingTextMode::Session;
 };
 struct ApiProjection {
     bool array;          // result is an array of records

@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$ServerZip,
     [Parameter(Mandatory)][string]$Distribution,
+    [string]$BindingTestAssembly,
     [ValidateRange(1024, 65535)][int]$Port = 28974
 )
 
@@ -32,6 +33,27 @@ foreach ($file in 'HelloGothic.dll', 'HelloGothic.deps.json', 'HelloGothic.messa
     Copy-Item -LiteralPath (Join-Path $distributionPath "gamemodes/$file") -Destination $gamemode
 }
 
+$bindingsCheck = ''
+if ($BindingTestAssembly) {
+    $assembly = (Resolve-Path -LiteralPath $BindingTestAssembly).Path
+    Copy-Item -LiteralPath $assembly -Destination (Join-Path $gamemode 'BridgeTests.dll')
+    Copy-Item -LiteralPath ([IO.Path]::ChangeExtension($assembly, '.deps.json')) -Destination (Join-Path $gamemode 'BridgeTests.deps.json')
+    $bindingsCheck = @'
+    csharpStop();
+    foreach (codePage in [1250, 65001]) {
+        try {
+            if (!csharpStart("gamemodes/BridgeTests.dll", "BridgeTests.G2O041BindingsGamemode", codePage))
+                throw "Could not start the binding test game mode";
+        } catch (error) {
+            print("G2O bindings failed at code page " + codePage + ": " + error);
+            exit();
+            return;
+        }
+        csharpStop();
+    }
+'@
+}
+
 @"
 <server>
   <config public="false" host_name="G2O C# smoke" max_slots="2" port="$Port" />
@@ -45,15 +67,16 @@ foreach ($file in 'HelloGothic.dll', 'HelloGothic.deps.json', 'HelloGothic.messa
 </server>
 "@ | Set-Content -LiteralPath (Join-Path $serverDirectory 'config.xml') -Encoding ascii
 
-@'
+@"
 local ticks = 0;
 addEventHandler("onTick", function() {
     if (++ticks != 3) return;
     csharpDiagnostics();
+$bindingsCheck
     print("G2O_CSHARP_SMOKE_OK");
     exit();
 });
-'@ | Set-Content -LiteralPath (Join-Path $serverDirectory 'smoke.nut') -Encoding ascii
+"@ | Set-Content -LiteralPath (Join-Path $serverDirectory 'smoke.nut') -Encoding ascii
 
 $stdout = Join-Path $stage 'stdout.log'
 $stderr = Join-Path $stage 'stderr.log'
@@ -72,6 +95,9 @@ try {
     if ($process.ExitCode -ne 0 -or $log -notmatch 'G2O_CSHARP_SMOKE_OK' -or $log -notmatch 'Loaded HelloGothic.Gamemode' -or
         $log -notmatch 'C# game mode is ready' -or $log -notmatch 'core functions verified') {
         throw "C# gamemode smoke test failed (exit $($process.ExitCode)). Logs: $stage"
+    }
+    if ($BindingTestAssembly -and [regex]::Matches($log, 'G2O_041_BINDINGS_OK').Count -ne 2) {
+        throw "Expected successful binding tests for Windows-1250 and UTF-8. Logs: $stage"
     }
     Write-Host "PASS: G2O x64, native module, .NET host and game ticks. Logs: $stage"
 } finally {

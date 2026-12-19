@@ -14,11 +14,12 @@ public sealed class GothicApi
     public ItemsGround ItemsGround { get; }
     public Sky Sky { get; }
     public Mds Mds { get; }
+    public JsonApi Json { get; }
     internal GothicApi(Server server)
     {
         Runtime = new(server);
         Server = new(Runtime); Shared = new(Runtime); Events = new(Runtime); Constants = new(Runtime);
-        Daedalus = new(Runtime); ItemsGround = new(Runtime); Sky = new(Runtime); Mds = new(Runtime);
+        Daedalus = new(Runtime); ItemsGround = new(Runtime); Sky = new(Runtime); Mds = new(Runtime); Json = new(Runtime);
     }
     public Blob CreateBlob(ReadOnlySpan<byte> bytes) => Runtime.CreateBlob(bytes.ToArray());
     public ScriptFunction CreateFunction(Action callback) => Runtime.CreateFunction(callback, values => { if (values.Length != 0) throw new GothicApiContractException("Callback requires zero arguments."); callback(); return default; });

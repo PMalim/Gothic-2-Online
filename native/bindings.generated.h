@@ -294,6 +294,15 @@ inline constexpr ApiBinding api_bindings[] = {
     {Operation::Call, "", "push", 1, 1, {1023}, 1, -1, ""},
     {Operation::Call, "", "pop", 0, 0, {}, 1023, -1, ""},
     {Operation::Call, "", "clear", 0, 0, {}, 1, -1, ""},
+    {Operation::Call, "JSON", "dump_utf8", 4, 4, {1023, 4, 4, 2}, 16, -1, "", BindingTextMode::DumpUtf8},
+    {Operation::Call, "JSON", "dump_ansi", 4, 4, {1023, 4, 4, 2}, 16, -1, ""},
+    {Operation::Call, "JSON", "parse_utf8", 1, 1, {16}, 1023, -1, "", BindingTextMode::ParseUtf8},
+    {Operation::Call, "JSON", "parse_ansi", 1, 1, {16}, 1023, -1, "", BindingTextMode::ParseUtf8},
+    {Operation::Call, "", "PerformanceCounter", 0, 0, {}, 128, -1, "PerformanceCounter"},
+    {Operation::Call, "", "start", 0, 0, {}, 1, -1, ""},
+    {Operation::Call, "", "stop", 0, 0, {}, 1, -1, ""},
+    {Operation::Call, "", "count", 1, 1, {4}, 4, -1, ""},
+    {Operation::Call, "", "duration", 1, 1, {4}, 4, -1, ""},
     {Operation::Call, "", "sendMessageToAll", 4, 4, {4, 4, 4, 16}, 1, -1, ""},
     {Operation::Call, "", "sendMessageToPlayer", 5, 5, {4, 4, 4, 4, 16}, 1, -1, ""},
     {Operation::Call, "", "sendPlayerMessageToPlayer", 6, 6, {4, 4, 4, 4, 4, 16}, 1, -1, ""},
@@ -485,6 +494,8 @@ inline constexpr ApiBinding api_bindings[] = {
     {Operation::Call, "", "hexToRgb", 1, 1, {16}, 32, 6, ""},
     {Operation::Call, "", "sscanf", 2, 2, {16, 16}, 33, -1, ""},
     {Operation::Call, "", "wildcardMatch", 2, 2, {16, 16}, 2, -1, ""},
+    {Operation::Call, "", "uuidv4", 0, 0, {}, 16, -1, ""},
+    {Operation::Call, "", "uuidv7", 0, 0, {}, 16, -1, ""},
     {Operation::Constant, "", "AC_SPEED_HACK", 0, 0, {}, 4, -1, ""},
     {Operation::Constant, "", "DISCONNECTED", 0, 0, {}, 4, -1, ""},
     {Operation::Constant, "", "LOST_CONNECTION", 0, 0, {}, 4, -1, ""},
@@ -610,6 +621,9 @@ inline constexpr ApiBinding api_bindings[] = {
     {Operation::Constant, "", "WEAPONMODE_MAX", 0, 0, {}, 4, -1, ""},
     {Operation::Constant, "", "WEATHER_SNOW", 0, 0, {}, 4, -1, ""},
     {Operation::Constant, "", "WEATHER_RAIN", 0, 0, {}, 4, -1, ""},
+    {Operation::Constant, "PrecisionUnit", "NANOSECONDS", 0, 0, {}, 4, -1, ""},
+    {Operation::Constant, "PrecisionUnit", "MICROSECONDS", 0, 0, {}, 4, -1, ""},
+    {Operation::Constant, "PrecisionUnit", "MILISECONDS", 0, 0, {}, 4, -1, ""},
 };
 inline constexpr ApiProjection api_projections[] = {
     {false, 2, {"name", "index"}}, // DaedalusSymbol
@@ -628,4 +642,4 @@ inline constexpr ApiProjection api_projections[] = {
 inline constexpr ApiEventShape api_event_shapes[] = {
     {"onPlayerChangeChunk", 2, {-1, 9}},
 };
-inline constexpr const char* api_class_names[] = {"ItemGround", "Way", "Color", "DamageDescription", "Mat3", "Mat4", "Packet", "Quat", "Vec2", "Vec2i", "Vec3", "Vec4", "queue", "blob"};
+inline constexpr const char* api_class_names[] = {"ItemGround", "Way", "Color", "DamageDescription", "Mat3", "Mat4", "Packet", "Quat", "Vec2", "Vec2i", "Vec3", "Vec4", "queue", "PerformanceCounter", "blob"};

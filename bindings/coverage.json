@@ -1,12 +1,12 @@
 {
-  "version": "0.3.9",
-  "commit": "6b318f3b4a2079e292ba77687698c7561735127a",
+  "version": "0.4.1.3",
+  "commit": "8d7d1b50c2500764e6a3cebf10bf3c62d8ee865f",
   "counts": {
-    "functions": 183,
-    "classes": 18,
+    "functions": 185,
+    "classes": 20,
     "events": 50,
-    "constants": 125,
-    "bindings": 609
+    "constants": 128,
+    "bindings": 623
   },
   "errata": [
     [
@@ -48,6 +48,26 @@
     [
       "setPlayerWorld",
       "Original three arguments retained; nullable startPointName overload permits the native default."
+    ],
+    [
+      "JSON.dump_utf8 / JSON.dump_ansi",
+      "The SDK enforces ensureAscii because G2O 0.4.1.3 preserves non-ASCII output with that option."
+    ],
+    [
+      "JSON.parse_ansi",
+      "The SDK passes UTF-8 text because G2O 0.4.1.3 decodes Unicode escapes to UTF-8 even in this entry point."
+    ],
+    [
+      "JSON text",
+      "The bridge converts UTF-8 values to and from the configured game code page at the boundary."
+    ],
+    [
+      "PerformanceCounter.count / PerformanceCounter.duration",
+      "Use long to retain the Squirrel integer range on x64."
+    ],
+    [
+      "PrecisionUnit.MILISECONDS",
+      "The managed name is Milliseconds. The native spelling is retained for lookup."
     ]
   ],
   "symbols": [
@@ -1600,6 +1620,60 @@
       "status": "mapped"
     },
     {
+      "symbol": "JSON.dump_utf8",
+      "target": "JsonApi.DumpUtf8",
+      "signature": "string DumpUtf8(ScriptValue value, int indent = -1, int indentChar = 32, bool ensureAscii = false)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "JSON.dump_ansi",
+      "target": "JsonApi.DumpAnsi",
+      "signature": "string DumpAnsi(ScriptValue value, int indent = -1, int indentChar = 32, bool ensureAscii = false)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "JSON.parse_utf8",
+      "target": "JsonApi.ParseUtf8",
+      "signature": "ScriptValue ParseUtf8(string text)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "JSON.parse_ansi",
+      "target": "JsonApi.ParseAnsi",
+      "signature": "ScriptValue ParseAnsi(string text)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "PerformanceCounter.constructor[0]",
+      "target": "PerformanceCounter.ctor",
+      "signature": "PerformanceCounter()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "PerformanceCounter.start",
+      "target": "PerformanceCounter.Start",
+      "signature": "void Start()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "PerformanceCounter.stop",
+      "target": "PerformanceCounter.Stop",
+      "signature": "void Stop()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "PerformanceCounter.count",
+      "target": "PerformanceCounter.Count",
+      "signature": "long Count(PrecisionUnit precision)",
+      "status": "mapped"
+    },
+    {
+      "symbol": "PerformanceCounter.duration",
+      "target": "PerformanceCounter.Duration",
+      "signature": "long Duration(PrecisionUnit precision)",
+      "status": "mapped"
+    },
+    {
       "symbol": "function.sendMessageToAll",
       "target": "ServerApi.SendMessageToAll",
       "signature": "void SendMessageToAll(int r, int g, int b, string text)",
@@ -2698,6 +2772,18 @@
       "status": "mapped"
     },
     {
+      "symbol": "function.uuidv4",
+      "target": "SharedApi.UuidV4",
+      "signature": "string UuidV4()",
+      "status": "mapped"
+    },
+    {
+      "symbol": "function.uuidv7",
+      "target": "SharedApi.UuidV7",
+      "signature": "string UuidV7()",
+      "status": "mapped"
+    },
+    {
       "symbol": "event.onInit",
       "target": "ApiEvents.OnInit",
       "signature": "",
@@ -3744,6 +3830,24 @@
     {
       "symbol": "constant.WEATHER_RAIN",
       "target": "ApiConstants.WEATHER_RAIN",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.PrecisionUnit.NANOSECONDS",
+      "target": "ApiConstants.PrecisionUnitNanoseconds",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.PrecisionUnit.MICROSECONDS",
+      "target": "ApiConstants.PrecisionUnitMicroseconds",
+      "signature": "int",
+      "status": "mapped"
+    },
+    {
+      "symbol": "constant.PrecisionUnit.MILISECONDS",
+      "target": "ApiConstants.PrecisionUnitMilliseconds",
       "signature": "int",
       "status": "mapped"
     }

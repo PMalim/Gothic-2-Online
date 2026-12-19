@@ -1,7 +1,7 @@
 {
-  "version": "0.3.9",
+  "version": "0.4.1.3",
   "source": "https://gitlab.com/gothic-online/platform/docs",
-  "commit": "6b318f3b4a2079e292ba77687698c7561735127a",
+  "commit": "8d7d1b50c2500764e6a3cebf10bf3c62d8ee865f",
   "classes": [
     {
       "callbacks": [],
@@ -4875,6 +4875,225 @@
         }
       ],
       "properties": []
+    },
+    {
+      "callbacks": [],
+      "constructors": [],
+      "definition": {
+        "abstract": false,
+        "category": "General",
+        "deprecated": null,
+        "description": "JSON conversion for Squirrel arrays and tables.",
+        "extends": null,
+        "name": "JSON",
+        "notes": [],
+        "side": "shared",
+        "static": true,
+        "version": "0.4.0"
+      },
+      "methods": [
+        {
+          "declaration": "string dump_utf8(array|table value, int indent = -1, int indent_char = 32, bool ensure_ascii = false)",
+          "deprecated": null,
+          "description": "Serializes a Squirrel array or table as JSON in utf8 encoding.",
+          "name": "dump_utf8",
+          "notes": [],
+          "params": [
+            {
+              "default": null,
+              "description": "Array or table to serialize.",
+              "name": "value",
+              "type": "array|table"
+            },
+            {
+              "default": "-1",
+              "description": "Indentation width, or -1 for compact output.",
+              "name": "indent",
+              "type": "int"
+            },
+            {
+              "default": "32",
+              "description": "Byte value of the indentation character.",
+              "name": "indentChar",
+              "type": "int"
+            },
+            {
+              "default": "false",
+              "description": "Escape non-ASCII characters.",
+              "name": "ensureAscii",
+              "type": "bool"
+            }
+          ],
+          "returns": {
+            "description": "Serialized JSON.",
+            "type": "string"
+          },
+          "version": "0.4.0"
+        },
+        {
+          "declaration": "string dump_ansi(array|table value, int indent = -1, int indent_char = 32, bool ensure_ascii = false)",
+          "deprecated": null,
+          "description": "Serializes a Squirrel array or table as JSON in ansi encoding.",
+          "name": "dump_ansi",
+          "notes": [],
+          "params": [
+            {
+              "default": null,
+              "description": "Array or table to serialize.",
+              "name": "value",
+              "type": "array|table"
+            },
+            {
+              "default": "-1",
+              "description": "Indentation width, or -1 for compact output.",
+              "name": "indent",
+              "type": "int"
+            },
+            {
+              "default": "32",
+              "description": "Byte value of the indentation character.",
+              "name": "indentChar",
+              "type": "int"
+            },
+            {
+              "default": "false",
+              "description": "Escape non-ASCII characters.",
+              "name": "ensureAscii",
+              "type": "bool"
+            }
+          ],
+          "returns": {
+            "description": "Serialized JSON.",
+            "type": "string"
+          },
+          "version": "0.4.0"
+        },
+        {
+          "declaration": "array|table parse_utf8(string text)",
+          "deprecated": null,
+          "description": "Parses a JSON array or object in utf8 encoding.",
+          "name": "parse_utf8",
+          "notes": [],
+          "params": [
+            {
+              "default": null,
+              "description": "JSON text.",
+              "name": "text",
+              "type": "string"
+            }
+          ],
+          "returns": {
+            "description": "Squirrel array or table.",
+            "type": "array|table"
+          },
+          "version": "0.4.0"
+        },
+        {
+          "declaration": "array|table parse_ansi(string text)",
+          "deprecated": null,
+          "description": "Parses a JSON array or object in ansi encoding.",
+          "name": "parse_ansi",
+          "notes": [],
+          "params": [
+            {
+              "default": null,
+              "description": "JSON text.",
+              "name": "text",
+              "type": "string"
+            }
+          ],
+          "returns": {
+            "description": "Squirrel array or table.",
+            "type": "array|table"
+          },
+          "version": "0.4.0"
+        }
+      ],
+      "properties": []
+    },
+    {
+      "callbacks": [],
+      "constructors": [
+        {
+          "declaration": "PerformanceCounter()",
+          "params": []
+        }
+      ],
+      "definition": {
+        "abstract": false,
+        "category": "General",
+        "deprecated": null,
+        "description": "Squirrel execution-time counter.",
+        "extends": null,
+        "name": "PerformanceCounter",
+        "notes": [],
+        "side": "shared",
+        "static": false,
+        "version": "0.4.0"
+      },
+      "methods": [
+        {
+          "declaration": "void start()",
+          "deprecated": null,
+          "description": "Starts the counter.",
+          "name": "start",
+          "notes": [],
+          "params": [],
+          "returns": null,
+          "version": "0.4.0"
+        },
+        {
+          "declaration": "void stop()",
+          "deprecated": null,
+          "description": "Stops the counter.",
+          "name": "stop",
+          "notes": [],
+          "params": [],
+          "returns": null,
+          "version": "0.4.0"
+        },
+        {
+          "declaration": "int count(PrecisionUnit precision)",
+          "deprecated": null,
+          "description": "Reads the elapsed time in the selected precision.",
+          "name": "count",
+          "notes": [],
+          "params": [
+            {
+              "default": null,
+              "description": "Unit of the elapsed time.",
+              "name": "precision",
+              "type": "PrecisionUnit"
+            }
+          ],
+          "returns": {
+            "description": "Elapsed time.",
+            "type": "int"
+          },
+          "version": "0.4.0"
+        },
+        {
+          "declaration": "int duration(PrecisionUnit precision)",
+          "deprecated": null,
+          "description": "Reads the elapsed time in the selected precision.",
+          "name": "duration",
+          "notes": [],
+          "params": [
+            {
+              "default": null,
+              "description": "Unit of the elapsed time.",
+              "name": "precision",
+              "type": "PrecisionUnit"
+            }
+          ],
+          "returns": {
+            "description": "Elapsed time.",
+            "type": "int"
+          },
+          "version": "0.4.0"
+        }
+      ],
+      "properties": []
     }
   ],
   "functions": [
@@ -9520,6 +9739,40 @@
       },
       "side": "shared",
       "version": "0.3.5.4"
+    },
+    {
+      "declaration": "string uuidv4()",
+      "deprecated": null,
+      "description": "Creates a random UUID version 4.",
+      "name": "uuidv4",
+      "notes": [
+        "Use these identifiers for non-security-sensitive purposes."
+      ],
+      "params": [],
+      "returns": {
+        "description": "UUID in standard text form.",
+        "type": "string"
+      },
+      "version": "0.4.1",
+      "category": "Uuid",
+      "side": "shared"
+    },
+    {
+      "declaration": "string uuidv7()",
+      "deprecated": null,
+      "description": "Creates a time-ordered UUID version 7.",
+      "name": "uuidv7",
+      "notes": [
+        "Use these identifiers for non-security-sensitive purposes."
+      ],
+      "params": [],
+      "returns": {
+        "description": "UUID in standard text form.",
+        "type": "string"
+      },
+      "version": "0.4.1",
+      "category": "Uuid",
+      "side": "shared"
     }
   ],
   "events": [
@@ -11933,6 +12186,24 @@
         }
       ],
       "side": "shared"
+    },
+    {
+      "category": "PrecisionUnit",
+      "side": "shared",
+      "elements": [
+        {
+          "name": "PrecisionUnit.NANOSECONDS",
+          "description": "Nanosecond precision."
+        },
+        {
+          "name": "PrecisionUnit.MICROSECONDS",
+          "description": "Microsecond precision."
+        },
+        {
+          "name": "PrecisionUnit.MILISECONDS",
+          "description": "Millisecond precision."
+        }
+      ]
     }
   ]
 }

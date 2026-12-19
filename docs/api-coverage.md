@@ -1,10 +1,10 @@
 # Server/shared API mapping
 
-Source: [official documentation](https://gitlab.com/gothic-online/platform/docs), commit `6b318f3b4a2079e292ba77687698c7561735127a`, API 0.3.9.
+Source: [official documentation](https://gitlab.com/gothic-online/platform/docs), commit `8d7d1b50c2500764e6a3cebf10bf3c62d8ee865f`, target server 0.4.1.3.
 
-183 functions, 18 classes, 50 events, 125 constants. 609 fixed native binding descriptors.
+185 functions, 20 classes, 50 events, 128 constants. 623 fixed native binding descriptors.
 
-Public module entry points: `server.Api.Server`, `server.Api.Shared`, `server.Api.Events`, `server.Api.Constants`, `server.Api.Daedalus`, `server.Api.ItemsGround`, `server.Api.Sky`, `server.Api.Mds`. Native classes have named constructors, properties and methods in `GothicOnline.Api`. All callbacks are synchronous.
+Public module entry points: `server.Api.Server`, `server.Api.Shared`, `server.Api.Events`, `server.Api.Constants`, `server.Api.Daedalus`, `server.Api.ItemsGround`, `server.Api.Sky`, `server.Api.Mds`, `server.Api.Json`. Native classes have named constructors, properties and methods in `GothicOnline.Api`. All callbacks are synchronous.
 
 ## Documentation corrections
 
@@ -20,6 +20,11 @@ Public module entry points: `server.Api.Server`, `server.Api.Shared`, `server.Ap
 | ItemsGround.getById | Nullable as described in the documentation. |
 | ban | Optional middle parameter represented by a separate overload. |
 | setPlayerWorld | Original three arguments retained; nullable startPointName overload permits the native default. |
+| JSON.dump_utf8 / JSON.dump_ansi | The SDK enforces ensureAscii because G2O 0.4.1.3 preserves non-ASCII output with that option. |
+| JSON.parse_ansi | The SDK passes UTF-8 text because G2O 0.4.1.3 decodes Unicode escapes to UTF-8 even in this entry point. |
+| JSON text | The bridge converts UTF-8 values to and from the configured game code page at the boundary. |
+| PerformanceCounter.count / PerformanceCounter.duration | Use long to retain the Squirrel integer range on x64. |
+| PrecisionUnit.MILISECONDS | The managed name is Milliseconds. The native spelling is retained for lookup. |
 
 ## Symbols
 
@@ -283,6 +288,15 @@ Public module entry points: `server.Api.Server`, `server.Api.Shared`, `server.Ap
 | queue.push | ScriptQueue.Push | `void Push(ScriptValue value)` | mapped |
 | queue.pop | ScriptQueue.Pop | `ScriptValue Pop()` | mapped |
 | queue.clear | ScriptQueue.Clear | `void Clear()` | mapped |
+| JSON.dump_utf8 | JsonApi.DumpUtf8 | `string DumpUtf8(ScriptValue value, int indent = -1, int indentChar = 32, bool ensureAscii = false)` | mapped |
+| JSON.dump_ansi | JsonApi.DumpAnsi | `string DumpAnsi(ScriptValue value, int indent = -1, int indentChar = 32, bool ensureAscii = false)` | mapped |
+| JSON.parse_utf8 | JsonApi.ParseUtf8 | `ScriptValue ParseUtf8(string text)` | mapped |
+| JSON.parse_ansi | JsonApi.ParseAnsi | `ScriptValue ParseAnsi(string text)` | mapped |
+| PerformanceCounter.constructor[0] | PerformanceCounter.ctor | `PerformanceCounter()` | mapped |
+| PerformanceCounter.start | PerformanceCounter.Start | `void Start()` | mapped |
+| PerformanceCounter.stop | PerformanceCounter.Stop | `void Stop()` | mapped |
+| PerformanceCounter.count | PerformanceCounter.Count | `long Count(PrecisionUnit precision)` | mapped |
+| PerformanceCounter.duration | PerformanceCounter.Duration | `long Duration(PrecisionUnit precision)` | mapped |
 | function.sendMessageToAll | ServerApi.SendMessageToAll | `void SendMessageToAll(int r, int g, int b, string text)` | mapped |
 | function.sendMessageToPlayer | ServerApi.SendMessageToPlayer | `void SendMessageToPlayer(EntityId playerid, int r, int g, int b, string text)` | mapped |
 | function.sendPlayerMessageToPlayer | ServerApi.SendPlayerMessageToPlayer | `void SendPlayerMessageToPlayer(EntityId senderid, EntityId receiverid, int r, int g, int b, string text)` | mapped |
@@ -466,6 +480,8 @@ Public module entry points: `server.Api.Server`, `server.Api.Shared`, `server.Ap
 | function.hexToRgb | SharedApi.HexToRgb | `Color HexToRgb(string hex)` | mapped |
 | function.sscanf | SharedApi.Sscanf | `ScriptValue[]? Sscanf(string format, string text)` | mapped |
 | function.wildcardMatch | SharedApi.WildcardMatch | `bool WildcardMatch(string pattern, string text)` | mapped |
+| function.uuidv4 | SharedApi.UuidV4 | `string UuidV4()` | mapped |
+| function.uuidv7 | SharedApi.UuidV7 | `string UuidV7()` | mapped |
 | event.onInit | ApiEvents.OnInit | `` | mapped |
 | event.onExit | ApiEvents.OnExit | `` | mapped |
 | event.onPacket | ApiEvents.OnPacket | `PlayerId playerid, Packet packet` | mapped |
@@ -641,3 +657,6 @@ Public module entry points: `server.Api.Server`, `server.Api.Shared`, `server.Ap
 | constant.WEAPONMODE_MAX | ApiConstants.WEAPONMODE_MAX | `int` | mapped |
 | constant.WEATHER_SNOW | ApiConstants.WEATHER_SNOW | `int` | mapped |
 | constant.WEATHER_RAIN | ApiConstants.WEATHER_RAIN | `int` | mapped |
+| constant.PrecisionUnit.NANOSECONDS | ApiConstants.PrecisionUnitNanoseconds | `int` | mapped |
+| constant.PrecisionUnit.MICROSECONDS | ApiConstants.PrecisionUnitMicroseconds | `int` | mapped |
+| constant.PrecisionUnit.MILISECONDS | ApiConstants.PrecisionUnitMilliseconds | `int` | mapped |

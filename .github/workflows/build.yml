@@ -47,7 +47,7 @@ jobs:
         run: node --test tests/cef-client.test.cjs
       - name: Smoke-test the official G2O server
         shell: pwsh
-        run: ./scripts/test-g2o-release.ps1 -Distribution dist/${{ matrix.platform }}-x64
+        run: ./scripts/test-g2o-release.ps1 -Distribution dist/${{ matrix.platform }}-x64 -BindingTestAssembly build/${{ matrix.platform }}-x64/managed-tests/BridgeTests.dll
       - uses: actions/upload-artifact@v4
         with:
           name: gothic-online-csharp-${{ matrix.platform }}-x64

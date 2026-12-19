@@ -10,7 +10,7 @@ public sealed record ServerCompatibility(int NativeBridgeAbi)
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
     public string Runtime { get; } = RuntimeInformation.FrameworkDescription;
     public Architecture Architecture { get; } = RuntimeInformation.ProcessArchitecture;
-    public string BindingVersion => "0.3.9";
+    public string BindingVersion => Api.ApiBindingInfo.Version;
     public bool BufferedSnapshots => NativeBridgeAbi >= 5;
     public bool FunctionProbe => NativeBridgeAbi >= 6;
 }

@@ -156,6 +156,11 @@ void set_string(Value& value, const std::string& text) {
     memory[text.size()] = '\0';
     value = {Kind::String, static_cast<int32_t>(text.size()), 0, 0, memory.release()};
 }
+std::string_view squirrel_string(SQInteger index) {
+    const SQChar* result{};
+    require(sq_getstring(vm, index, &result));
+    return {result, static_cast<size_t>(sq_getsize(vm, index))};
+}
 void read_value(SQInteger index, Value& value, int depth = 0) {
     switch (sq_gettype(vm, index)) {
     case OT_NULL: value = {}; break;
@@ -172,8 +177,7 @@ void read_value(SQInteger index, Value& value, int depth = 0) {
         value.kind = Kind::Float; value.number = result; break;
     }
     case OT_STRING: {
-        const SQChar* result{}; require(sq_getstring(vm, index, &result));
-        set_string(value, utf8(std::string(result, static_cast<size_t>(sq_getsize(vm, index))))); break;
+        set_string(value, text::to_utf8(squirrel_string(index), code_page)); break;
     }
     case OT_ARRAY: {
         if (depth < 16) {
@@ -201,6 +205,34 @@ void read_value(SQInteger index, Value& value, int depth = 0) {
         value.kind = Kind::Object; value.integer = id; break;
     }
     }
+}
+// JSON's UTF-8 methods store UTF-8 bytes directly in Squirrel strings. Copy containers
+// at the boundary so their keys and values use the same encoding as other SDK handles.
+void push_transcoded_json(SQInteger index, bool to_utf8, int depth = 0) {
+    if (depth > 32) throw std::runtime_error("JSON nesting exceeds the bridge limit.");
+    if (index < 0) index += sq_gettop(vm) + 1;
+    const auto kind = sq_gettype(vm, index);
+    if (kind == OT_STRING) {
+        auto source = squirrel_string(index);
+        const auto converted = to_utf8 ? text::to_utf8(source, code_page) : text::from_utf8(source, code_page);
+        sq_pushstring(vm, converted.data(), static_cast<SQInteger>(converted.size()));
+        return;
+    }
+    if (kind != OT_ARRAY && kind != OT_TABLE) { sq_push(vm, index); return; }
+    if (sq_getsize(vm, index) > 100000) throw std::runtime_error("JSON container exceeds the bridge limit.");
+    if (kind == OT_ARRAY) sq_newarray(vm, 0);
+    else sq_newtable(vm);
+    const auto destination = sq_gettop(vm);
+    sq_pushnull(vm);
+    while (SQ_SUCCEEDED(sq_next(vm, index))) {
+        const auto value = sq_gettop(vm);
+        if (kind == OT_TABLE) push_transcoded_json(value - 1, to_utf8, depth + 1);
+        push_transcoded_json(value, to_utf8, depth + 1);
+        if (kind == OT_ARRAY) require(sq_arrayappend(vm, destination));
+        else require(sq_newslot(vm, destination, SQFalse));
+        sq_pop(vm, 2);
+    }
+    sq_pop(vm, 1);
 }
 bool is_primitive(Kind kind) {
     return kind == Kind::Null || kind == Kind::Bool || kind == Kind::Integer || kind == Kind::Float || kind == Kind::String;
@@ -391,7 +423,13 @@ SQInteger export_call(HSQUIRRELVM call_vm) {
 // or a plain value whose instance class and kind are checked.
 void finish_binding_result(int32_t binding_index, Value& output) {
     const auto& binding = api_bindings[binding_index];
-    if (binding.projection >= 0) read_projection(-1, binding.projection, output);
+    if (binding.text_mode == BindingTextMode::DumpUtf8)
+        set_string(output, text::to_utf8(squirrel_string(-1), text::utf8));
+    else if (binding.text_mode == BindingTextMode::ParseUtf8 && code_page != text::utf8) {
+        push_transcoded_json(-1, false);
+        read_value(-1, output);
+    }
+    else if (binding.projection >= 0) read_projection(-1, binding.projection, output);
     else {
         check_result_class(binding_index);
         read_value(-1, output);
@@ -678,7 +716,25 @@ int32_t __cdecl invoke(Operation op, int64_t target, const char* name, const Val
                 return 0;
             } catch (...) { for (auto& value : entries) free_value(&value); throw; }
         }
-        if (op == Operation::Constant) sq_pushconsttable(vm);
+        SQInteger utf8_argument = 0;
+        if (binding && binding->text_mode == BindingTextMode::DumpUtf8 && code_page != text::utf8) {
+            push_value(args[0]);
+            push_transcoded_json(-1, true);
+            utf8_argument = sq_gettop(vm);
+        }
+        if (op == Operation::Constant) {
+            sq_pushconsttable(vm);
+            if (binding && binding->owner[0]) {
+                push_key(binding_owners[binding_index], binding->owner);
+                require(sq_get(vm, -2));
+            } else if (!binding && name) {
+                if (const char* member = std::strchr(name, '.')) {
+                    sq_pushstring(vm, name, static_cast<SQInteger>(member - name));
+                    require(sq_get(vm, -2));
+                    name = member + 1;
+                }
+            }
+        }
         else if (target) push_handle(target);
         else if (binding && binding->owner[0]) {
             sq_pushroottable(vm); push_key(binding_owners[binding_index], binding->owner); require(sq_get(vm, -2));
@@ -701,7 +757,12 @@ int32_t __cdecl invoke(Operation op, int64_t target, const char* name, const Val
             if (op == Operation::Call) {
                 // [environment, callable] -> [callable, environment, args...]
                 sq_push(vm, -2);
-                for (int32_t i = 0; i < count; ++i) push_value(args[i]);
+                for (int32_t i = 0; i < count; ++i) {
+                    if (i == 0 && utf8_argument) sq_push(vm, utf8_argument);
+                    else if (i == 0 && binding && binding->text_mode == BindingTextMode::ParseUtf8)
+                        sq_pushstring(vm, static_cast<const char*>(args[i].data), args[i].length);
+                    else push_value(args[i]);
+                }
                 require(sq_call(vm, count + 1, SQTrue, SQTrue));
             } else if (op != Operation::Get && op != Operation::Constant) {
                 throw std::runtime_error("Unknown bridge operation.");
@@ -824,7 +885,7 @@ int32_t __cdecl unsubscribe(int64_t token) noexcept {
     } catch (const std::exception& error) { log_text(error.what()); return -1; }
     catch (...) { return -1; }
 }
-NativeApi native{sizeof(NativeApi), 6, invoke, free_value, reference, subscribe, unsubscribe, log_text, set_filter};
+NativeApi native{sizeof(NativeApi), 7, invoke, free_value, reference, subscribe, unsubscribe, log_text, set_filter};
 
 void stop() {
     check_thread();
