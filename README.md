@@ -2,7 +2,7 @@
 
 Write server-side game modes for Gothic 2 Online in C#. The native G2O module hosts .NET 10 and exposes typed players, NPCs, world operations, events, timers and chat commands. It also provides access to Squirrel functions and can generate a Squirrel client script from C# packet types.
 
-[Download Windows and Linux builds](https://github.com/PMalim/Gothic-2-Online/releases/latest) · [Install the plugin](docs/install.md) · [Write a game mode](docs/gamemode.md) · [Connect a CEF page](docs/cef.md)
+[Download Windows and Linux builds](https://github.com/PMalim/Gothic-2-Online/releases/latest) · [Build your first game mode](docs/quickstart.md) · [Install the plugin](docs/install.md) · [Game-mode API guide](docs/gamemode.md) · [Connect a CEF page](docs/cef.md)
 
 The bindings target G2O 0.4.2.0. `server.Api.Sky.Raining` is read-only, and `server.Api.Server.SetServerDescription` accepts up to 8192 bytes on this engine version. Rebuild existing game modes against SDK 0.3 before upgrading. See the [API coverage report](docs/api-coverage.md) for the binding surface.
 

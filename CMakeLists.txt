@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(g2o-csharp VERSION 0.3.1 LANGUAGES CXX)
+project(g2o-csharp VERSION 0.3.2 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(FetchContent)
@@ -74,7 +74,7 @@ install(FILES server/cef-example/example.xml server/cef-example/client.nut serve
 install(FILES server/cef-example/config.xml server/cef-example/spawn.nut DESTINATION scripts/cef-example)
 install(FILES scripts/run-cef-example.ps1 scripts/get-g2o-server.ps1 DESTINATION scripts)
 install(FILES docs/install.md DESTINATION . RENAME README.md)
-install(FILES docs/cef.md DESTINATION .)
+install(FILES docs/cef.md docs/quickstart.md DESTINATION .)
 install(FILES THIRD_PARTY_NOTICES.md DESTINATION .)
 install(DIRECTORY templates/ DESTINATION templates)
 

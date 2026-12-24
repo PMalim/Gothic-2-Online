@@ -1,5 +1,7 @@
 # Write a C# game mode
 
+Start with the [first game-mode guide](quickstart.md) for a complete local setup, including the root server config and hot reload.
+
 ## Start with the project template
 
 Install the template from the unpacked SDK distribution. The optional `--cef` flag includes a browser panel and a C# request handler.

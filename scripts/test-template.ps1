@@ -5,6 +5,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $package = (Resolve-Path -LiteralPath $Distribution).Path
+$quickstart = Join-Path $package 'quickstart.md'
+$readme = Get-Content -LiteralPath (Join-Path $package 'README.md') -Raw
+if (!(Test-Path -LiteralPath $quickstart -PathType Leaf) -or !$readme.Contains('(quickstart.md)')) {
+    throw 'The SDK package must include the first game-mode guide and link to it from README.md.'
+}
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $stage = Join-Path $projectRoot ("build/template-test-" + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $stage | Out-Null

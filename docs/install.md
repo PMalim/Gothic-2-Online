@@ -1,5 +1,7 @@
 # Install the Gothic Online C# plugin
 
+For a new project, follow the [first game-mode guide](quickstart.md) to set up a local server, generate a project and enable hot reload.
+
 Use an existing [Gothic 2 Online server](https://gitlab.com/gothic-online/platform/server/-/releases) and install the [.NET 10 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) for the same operating system and architecture. On Windows, install the matching Microsoft Visual C++ Redistributable if the native module needs it.
 
 The official G2O 0.4.2.0 Linux x64 server requires libcurl and an OpenSSL library that provides `OPENSSL_3.3.0`. Debian 13 provides these dependencies through `libcurl4t64` and `libssl3t64`.
