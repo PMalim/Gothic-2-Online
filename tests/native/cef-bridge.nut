@@ -41,7 +41,7 @@ class Packet {
 function deliverClient(index, player) { emit("onPacket", player, clientPackets[index]); }
 
 check(csharpStart(assemblyPath, "BridgeTests.CefGamemode", 1250), "CEF game mode failed to start.");
-includeScript(sourceRoot + "/client/cef/bridge.nut");
+includeScript(sourceRoot + "/src/Client/cef/bridge.nut");
 check(serverPackets.len() == 2 && serverPackets[0].to == 0 && serverPackets[1].to == -1, "CEF targets.");
 CSharpProtocol.dispatch(serverPackets[0].packet);
 CSharpProtocol.dispatch(serverPackets[1].packet);

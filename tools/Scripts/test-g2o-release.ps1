@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $platform = if ($IsWindows) { 'windows' } else { 'linux' }
-$projectRoot = Split-Path -Parent $PSScriptRoot
+$projectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $downloads = Join-Path $projectRoot 'build/official-releases'
 New-Item -ItemType Directory -Path $downloads -Force | Out-Null
 $zip = Join-Path $downloads "server-$platform-x64-$Version.zip"

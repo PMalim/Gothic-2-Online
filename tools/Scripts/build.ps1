@@ -6,7 +6,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $localSqApi = if ($SqApiSource) { (Resolve-Path -LiteralPath $SqApiSource).Path }
 
 function Invoke-Checked([string]$Command, [string[]]$Arguments) {

@@ -112,3 +112,13 @@ server.Network.On<InventoryRequest>(HandleInventory, new PacketLimits(maximumByt
 With hot reload enabled in `csharpStart`, publish a new build to the game mode directory. The host waits for the files to settle, then restarts the game mode on the game thread. You can also request a reload through `server.RequestReload()` or Squirrel's `csharpReload()`. If the new build fails to start, the host attempts to start the previous working package.
 
 On a reload, `Server.IsHotReload` is true. Existing players are still connected, so enumerate `server.Players` to reattach any per-player state. Persist state through `Stop` and restore it during `Start` when it needs to survive a reload.
+
+## G2O compatibility and performance
+
+The bindings target G2O 0.4.2.0. `server.Api.Sky.Raining` is read-only, and `server.Api.Server.SetServerDescription` accepts up to 8192 bytes on this engine version. Rebuild existing game modes against SDK 0.3 before upgrading. See the [API coverage report](api-coverage.md) for the binding surface.
+
+The JSON UTF-8 bindings convert between UTF-8 JSON and the configured game code page. A Windows-1250 session rejects characters its Squirrel strings cannot represent. The UUID methods are for ordinary identifiers such as game objects and correlation IDs. See the [G2O 0.4.1 changelog](https://docs.gothic-online.com/0.4.1/changelog/).
+
+When a game mode loads, the console reports the SDK version, native bridge ABI, .NET runtime, architecture and binding version. The native bridge probes the G2O event functions required to start the SDK. Game modes can use `server.SupportsG2OFunction("functionName")` for optional functions.
+
+Use `server.Snapshot(...)` and `server.Npcs.Snapshot(...)` for bulk reads. The module fills a typed buffer in one bridge call and the SDK returns a separate copy of the snapshot.

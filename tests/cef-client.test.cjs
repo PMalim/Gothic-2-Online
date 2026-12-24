@@ -4,7 +4,7 @@ const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
 
-const script = readFileSync(path.join(__dirname, "../client/cef/CSHARP-CEF.JS"), "utf8");
+const script = readFileSync(path.join(__dirname, "../src/Client/cef/CSHARP-CEF.JS"), "utf8");
 const demoDirectory = path.join(__dirname, "../examples/CefHello/web");
 const demoScript = readFileSync(path.join(demoDirectory, "CEF-HELLO.JS"), "utf8");
 const demoTexts = readFileSync(path.join(demoDirectory, "CEF-HELLO-TEXTS.JS"), "utf8");

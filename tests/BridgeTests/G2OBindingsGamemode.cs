@@ -4,7 +4,7 @@ using GothicOnline.Api;
 
 namespace BridgeTests;
 
-/// <summary>Exercises the bindings on the official server via scripts/test-g2o.ps1.</summary>
+/// <summary>Exercises the bindings on the official server via tools/Scripts/test-g2o.ps1.</summary>
 public sealed class G2OBindingsGamemode : IGamemode
 {
     public void Start(Server server)

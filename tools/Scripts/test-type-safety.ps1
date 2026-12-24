@@ -1,6 +1,6 @@
 param([ValidateSet('Debug','Release')][string]$Configuration = 'Release')
 $ErrorActionPreference = 'Stop'
-$projectRoot = Split-Path -Parent $PSScriptRoot
+$projectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $testRoot = Join-Path $projectRoot 'build/type-safety'
 $sdkAssembly = Join-Path $projectRoot "src/GothicOnline.Server/bin/$Configuration/net10.0/GothicOnline.Server.dll"
 if (!(Test-Path -LiteralPath $sdkAssembly)) { throw 'Build GothicOnline.Server before checking type safety.' }

@@ -153,6 +153,8 @@ For a browser panel, start a project with `dotnet new g2o-gamemode -n MyGame --c
 
 The CEF template publishes `Cef/PANEL.ZIP` and the matching client scripts. After connecting, open the panel with **F6**. [CEF setup and message bridge](cef.md)
 
+To add custom NPCs, models or textures, follow the [creature and VDF guide](creatures-and-vdf.md).
+
 ## Troubleshooting
 
 | Symptom | Check |

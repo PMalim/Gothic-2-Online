@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $package = (Resolve-Path -LiteralPath $ServerZip).Path
 $distributionPath = (Resolve-Path -LiteralPath $Distribution).Path
-$projectRoot = Split-Path -Parent $PSScriptRoot
+$projectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $stage = Join-Path $projectRoot ("build/g2o-smoke-" + [Guid]::NewGuid().ToString('N'))
 Expand-Archive -LiteralPath $package -DestinationPath $stage
 $binaryName = if ($IsWindows) { 'G2O_Server.x64.exe' } else { 'G2O_Server.x64' }

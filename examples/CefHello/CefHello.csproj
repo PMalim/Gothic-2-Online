@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../../src/GothicOnline.Server/GothicOnline.Server.csproj" Private="false" />
-    <CefAsset Include="web/*;../../client/cef/CSHARP-CEF.JS" />
+    <CefAsset Include="web/*;../../src/Client/cef/CSHARP-CEF.JS" />
   </ItemGroup>
   <Target Name="PackCefSample" AfterTargets="Publish" Condition="'$(CefTemplateDirectory)' != ''">
     <PropertyGroup>

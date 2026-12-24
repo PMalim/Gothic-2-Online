@@ -10,7 +10,7 @@ $readme = Get-Content -LiteralPath (Join-Path $package 'README.md') -Raw
 if (!(Test-Path -LiteralPath $quickstart -PathType Leaf) -or !$readme.Contains('(quickstart.md)')) {
     throw 'The SDK package must include the first game-mode guide and link to it from README.md.'
 }
-$projectRoot = Split-Path -Parent $PSScriptRoot
+$projectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $stage = Join-Path $projectRoot ("build/template-test-" + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $stage | Out-Null
 $hive = Join-Path $stage 'hive'

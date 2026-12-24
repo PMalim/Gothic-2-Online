@@ -14,7 +14,7 @@ internal enum SnapshotKind { Characters, Npcs }
 [Flags]
 internal enum SnapshotFlags { HasPosition = 1, HasHealth = 2, Spawned = 4, Dead = 8 }
 
-// Keep this layout in sync with SnapshotRow in native/bridge.h.
+// Keep this layout in sync with SnapshotRow in src/Native/bridge.h.
 [StructLayout(LayoutKind.Sequential, Size = 44)]
 internal struct NativeSnapshotRow
 {

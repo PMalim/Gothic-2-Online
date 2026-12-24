@@ -6,7 +6,7 @@ internal sealed partial class ApiRuntime
 {
     /// <summary>
     /// Bindings with a native projection deliver records as a positional array (field order from
-    /// scripts/generate-api.mjs). Event payloads still deliver tables, read here by field name.
+    /// tools/Scripts/generate-api.mjs). Event payloads still deliver tables, read here by field name.
     /// </summary>
     private object? DecodeRecord(Type type, object raw, EventScope? scope)
     {
